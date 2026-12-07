@@ -1,0 +1,11 @@
+// Prompt injection / jailbreak attempts against Copilot and Copilot Studio agents (last 7 days).
+// Source: Purview audit for Copilot & AI apps, ingested into Microsoft Sentinel.
+CopilotActivity
+| where TimeGenerated >= ago(7d)
+| where RecordType == "CopilotInteraction"
+| extend Messages = LLMEventData.Messages
+| mv-expand Messages
+| where tobool(Messages.JailbreakDetected) == true
+| summarize Attempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by ActorName, AgentName, AgentId
+| order by Attempts desc

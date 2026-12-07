@@ -1,0 +1,33 @@
+name: Camp 3 webhook CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["camps/camp3-tools/threat-detection-webhook/**", ".github/workflows/webhook-ci.yml"]
+  pull_request:
+    paths: ["camps/camp3-tools/threat-detection-webhook/**", ".github/workflows/webhook-ci.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: camps/camp3-tools/threat-detection-webhook
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r src/requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  bicep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Bicep
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null

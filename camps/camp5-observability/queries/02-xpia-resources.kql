@@ -1,0 +1,11 @@
+// Resources (documents, emails, pages) where cross-prompt injection (XPIA) was detected.
+// A poisoned document will keep firing until someone removes it: this finds it.
+CopilotActivity
+| where TimeGenerated >= ago(30d)
+| where RecordType == "CopilotInteraction"
+| extend Resources = LLMEventData.AccessedResources
+| mv-expand Resources
+| where tobool(Resources.XPIADetected) == true
+| summarize Hits = count(), Users = dcount(ActorUserId), Agents = make_set(AgentName)
+    by ResourceName = tostring(Resources.Name), SiteUrl = tostring(Resources.SiteUrl)
+| order by Hits desc

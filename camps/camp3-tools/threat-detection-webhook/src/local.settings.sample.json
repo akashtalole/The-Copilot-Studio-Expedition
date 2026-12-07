@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "ALLOW_UNAUTHENTICATED_LOCAL": "true",
+    "ALLOWED_EMAIL_DOMAINS": "summitline.example",
+    "ALLOWED_URL_DOMAINS": "summitline.example,aka.ms,microsoft.com",
+    "BLOCKED_TOOLS": ""
+  }
+}
