@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+name: copilot-studio-threat-detection
+metadata:
+  template: the-copilot-studio-expedition-camp3
+services:
+  webhook:
+    project: ./src
+    language: python
+    host: function

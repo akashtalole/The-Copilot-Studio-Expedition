@@ -1,0 +1,122 @@
+site_name: The Copilot Studio Expedition
+site_description: A field guide and hands-on workshop for securing Microsoft Copilot Studio agents against the OWASP Top 10 for Agentic Applications (2026).
+site_url: https://akashtalole.github.io/The-Copilot-Studio-Expedition/
+repo_url: https://github.com/akashtalole/The-Copilot-Studio-Expedition
+repo_name: akashtalole/The-Copilot-Studio-Expedition
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Akash Talole &middot; Community project, not affiliated with Microsoft or OWASP
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.action.edit
+    - toc.follow
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - abbr
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_css:
+  - stylesheets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/akashtalole/The-Copilot-Studio-Expedition
+  owasp_edition: "OWASP Top 10 for Agentic Applications 2026"
+
+nav:
+  - Home: index.md
+  - Start here:
+      - Prerequisites: prerequisites.md
+      - Choose your path: start/paths.md
+      - Minimum safe baseline: start/baseline.md
+  - The Expedition:
+      - camps/index.md
+      - Base Camp - Know the Mountain: camps/base-camp.md
+      - Camp 1 - Identity Ridge: camps/camp1-identity.md
+      - Camp 2 - Hijack Glacier: camps/camp2-goal-hijack.md
+      - Camp 3 - Tool Traverse: camps/camp3-tools.md
+      - Camp 4 - Crevasse of Many Agents: camps/camp4-multi-agent.md
+      - Camp 5 - Observation Peak: camps/camp5-observability.md
+      - The Summit - Red vs Blue: camps/summit.md
+  - Field Guide (OWASP ASI):
+      - field-guide/index.md
+      - ASI01 Agent Goal Hijack: field-guide/asi01-goal-hijack.md
+      - ASI02 Tool Misuse & Exploitation: field-guide/asi02-tool-misuse.md
+      - ASI03 Identity & Privilege Abuse: field-guide/asi03-identity-privilege.md
+      - ASI04 Agentic Supply Chain: field-guide/asi04-supply-chain.md
+      - ASI05 Unexpected Code Execution: field-guide/asi05-code-execution.md
+      - ASI06 Memory & Context Poisoning: field-guide/asi06-memory-poisoning.md
+      - ASI07 Insecure Inter-Agent Comms: field-guide/asi07-inter-agent.md
+      - ASI08 Cascading Failures: field-guide/asi08-cascading-failures.md
+      - ASI09 Human-Agent Trust Exploitation: field-guide/asi09-human-trust.md
+      - ASI10 Rogue Agents: field-guide/asi10-rogue-agents.md
+      - Framework crosswalk: field-guide/crosswalk.md
+  - Resources:
+      - Related expeditions: resources/related.md
+      - Glossary: resources/glossary.md
+      - Facilitator guide: resources/facilitator.md
+      - Contributing: resources/contributing.md

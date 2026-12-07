@@ -1,0 +1,9 @@
+// Tool calls blocked by the Camp 3 threat-detection webhook, by agent and reason.
+AppTraces
+| where TimeGenerated >= ago(24h)
+| where Message has "\"event\": \"ToolDecision\""
+| extend d = parse_json(Message)
+| where tobool(d.blocked) == true
+| summarize Blocks = count(), Users = dcount(tostring(d.userId)), Tools = make_set(tostring(d.tool))
+    by AgentId = tostring(d.agentId), ReasonCode = toint(d.reasonCode), bin(TimeGenerated, 1h)
+| order by TimeGenerated desc

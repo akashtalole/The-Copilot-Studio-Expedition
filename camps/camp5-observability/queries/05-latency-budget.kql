@@ -1,0 +1,8 @@
+// Copilot Studio waits at most 1,000 ms for the webhook. Watch p95/p99 latency.
+AppTraces
+| where TimeGenerated >= ago(24h)
+| where Message has "\"event\": \"ToolDecision\""
+| extend latency = todouble(parse_json(Message).latencyMs)
+| summarize p50 = percentile(latency, 50), p95 = percentile(latency, 95), p99 = percentile(latency, 99), Calls = count()
+    by bin(TimeGenerated, 1h)
+| order by TimeGenerated desc

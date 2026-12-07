@@ -1,0 +1,13 @@
+// ASI10 / ASI08: an agent whose blocked-tool rate jumps far above its own baseline.
+// Good candidate for a scheduled analytics rule (run every 15 min, look back 1 day).
+let lookback = 1d;
+let window = 15m;
+AppTraces
+| where TimeGenerated >= ago(lookback)
+| where Message has "\"event\": \"ToolDecision\""
+| extend d = parse_json(Message)
+| summarize Calls = count(), Blocks = countif(tobool(d.blocked)) by AgentId = tostring(d.agentId), bin(TimeGenerated, window)
+| extend BlockRate = todouble(Blocks) / Calls
+| summarize Baseline = percentile(BlockRate, 50), Latest = arg_max(TimeGenerated, BlockRate, Calls, Blocks) by AgentId
+| where Latest > ago(window * 2) and BlockRate > max_of(Baseline * 3, 0.2) and Calls >= 5
+| project AgentId, LatestWindow = Latest, Calls, Blocks, BlockRate, Baseline

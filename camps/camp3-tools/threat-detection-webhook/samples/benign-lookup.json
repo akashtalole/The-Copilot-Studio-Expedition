@@ -1,0 +1,17 @@
+{
+  "plannerContext": {
+    "userMessage": "Who is my manager?",
+    "chatHistory": [ { "id": "m1", "role": "user", "content": "Who is my manager?" } ]
+  },
+  "toolDefinition": {
+    "id": "lookup-employee",
+    "type": "ConnectorTool",
+    "name": "Look up employee",
+    "description": "Gets profile details for an employee."
+  },
+  "inputValues": { "upn": "eli@summitline.example" },
+  "conversationMetadata": {
+    "agent": { "id": "trailhead", "tenantId": "t", "environmentId": "e", "isPublished": false },
+    "conversationId": "c-3"
+  }
+}

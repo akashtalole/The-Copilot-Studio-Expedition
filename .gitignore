@@ -1,0 +1,11 @@
+# MkDocs
+site/
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Azure Functions / azd
+local.settings.json
+.azure/
+.python_packages/

@@ -1,0 +1,103 @@
+# Runtime threat-detection webhook for Copilot Studio
+
+A small, readable implementation of the Copilot Studio
+[external threat detection interface](https://learn.microsoft.com/microsoft-copilot-studio/external-security-webhooks-interface-developers).
+Copilot Studio calls it **before every tool invocation** of a generative-orchestration agent and
+it answers `{"blockAction": true|false}`.
+
+> This is a teaching implementation, not a product. For production, consider
+> [Microsoft Defender real-time agent protection](https://learn.microsoft.com/defender-cloud-apps/real-time-agent-protection-during-runtime)
+> or another vetted provider, and keep your own rules as an extra layer.
+
+## Rules
+
+| Code | Rule | OWASP |
+|---|---|---|
+| 101 | Email address in tool inputs outside `ALLOWED_EMAIL_DOMAINS` | ASI02 |
+| 102 | Side-effecting tool while tool outputs or assistant turns contain prompt-injection markers | ASI01, ASI06 |
+| 103 | Side-effecting tool whose inputs contain salary, SSN, card numbers or secrets | ASI02, ASI03 |
+| 104 | Tool listed in `BLOCKED_TOOLS` | ASI02, ASI10 |
+| 105 | Side-effecting tool when the user never asked for an action (intent gate) | ASI01 |
+| 106 | Side-effecting tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |
+
+Rules live in [`src/policy.py`](src/policy.py) and have no Azure dependencies.
+
+## Run the tests
+
+```bash
+python -m pip install -r src/requirements.txt pytest
+```
+
+```bash
+python -m pytest -q tests
+```
+
+## Run locally
+
+```bash
+cp src/local.settings.sample.json src/local.settings.json
+```
+
+```bash
+cd src && func start
+```
+
+```bash
+curl -s -X POST "http://localhost:7071/api/analyze-tool-execution?api-version=2025-05-01" -H "Content-Type: application/json" -d @samples/exfil-bcc.json
+```
+
+Expected: `{"blockAction": true, "reasonCode": 101, ...}`.
+
+## Deploy to Azure
+
+```bash
+azd auth login
+```
+
+```bash
+azd up
+```
+
+`azd up` provisions a Flex Consumption function app, storage (no shared keys), a user-assigned
+managed identity, Log Analytics and Application Insights, then deploys the code. The output
+`THREAT_DETECTION_ENDPOINT` is the base URL you give Power Platform.
+
+## Connect it to Copilot Studio
+
+Follow [Enable external threat detection and protection](https://learn.microsoft.com/microsoft-copilot-studio/external-security-provider).
+In outline:
+
+1. **Register an Entra app** for the webhook and expose an API whose Application ID URI is the
+   base URL of the endpoint, as the developer documentation requires.
+2. **Add a federated identity credential** on the app, as described in the Copilot Studio
+   documentation, so Copilot Studio can get tokens for it without a secret.
+3. **Turn on Easy Auth**: set the azd variables, then provision again.
+
+   ```bash
+   azd env set ENTRA_APP_CLIENT_ID <app-client-id>
+   ```
+
+   ```bash
+   azd env set ENTRA_ALLOWED_AUDIENCE <application-id-uri>
+   ```
+
+   ```bash
+   azd env set ALLOWED_CALLER_APP_IDS <app-client-id>
+   ```
+
+   ```bash
+   azd provision
+   ```
+
+4. In the **Power Platform admin center**: **Security → Threat detection → Additional threat detection**,
+   pick your lab environment, select **Set up**, allow data sharing, and enter the app ID and the endpoint.
+   For the lab, set **error behaviour** to *Block the query* so a broken webhook fails closed.
+
+> **Data sharing.** The agent sends the user's prompt, recent chat history, previous tool
+> outputs, and the proposed tool inputs to this endpoint. Treat the webhook's logs as sensitive.
+> This sample logs only decision metadata, never message content.
+
+## Latency budget
+
+Copilot Studio waits **up to 1,000 ms**. On timeout it applies the error behaviour you configured.
+Keep rules cheap; if you add an LLM-based classifier, run it asynchronously or cache by conversation.

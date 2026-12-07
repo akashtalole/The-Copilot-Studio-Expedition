@@ -1,0 +1,95 @@
+:root {
+  --md-primary-fg-color: #0f766e;
+  --md-primary-fg-color--light: #14b8a6;
+  --md-primary-fg-color--dark: #115e59;
+  --md-accent-fg-color: #6366f1;
+  --exp-gradient: linear-gradient(135deg, #0f766e 0%, #1e3a8a 55%, #4338ca 100%);
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #134e4a;
+  --md-accent-fg-color: #818cf8;
+}
+
+/* ---------- Hero ---------- */
+.exp-hero {
+  background: var(--exp-gradient);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 3rem 2rem 2.5rem;
+  margin: 0 0 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.exp-hero::after {
+  content: "";
+  position: absolute; inset: auto 0 0 0; height: 45%;
+  background:
+    linear-gradient(160deg, transparent 49.5%, rgba(255,255,255,.08) 50%) 0 0 / 40% 100% no-repeat,
+    linear-gradient(200deg, transparent 49.5%, rgba(255,255,255,.12) 50%) 30% 0 / 45% 100% no-repeat,
+    linear-gradient(165deg, transparent 49.5%, rgba(255,255,255,.07) 50%) 100% 0 / 50% 100% no-repeat;
+  pointer-events: none;
+}
+.exp-hero h1 { color: #fff; font-weight: 800; margin: 0 0 .5rem; font-size: 2.3rem; }
+.exp-hero p { font-size: 1.05rem; max-width: 46rem; opacity: .95; }
+.exp-hero .md-button { color: #fff; border-color: #fff; margin: .4rem .4rem 0 0; }
+.exp-hero .md-button--primary { background: #fff; color: #1e3a8a; border-color: #fff; }
+.exp-hero .md-button:hover { background: #fbbf24; border-color: #fbbf24; color: #111; }
+.exp-badges { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .4rem; position: relative; z-index: 1; }
+.exp-badge {
+  display: inline-block; font-size: .68rem; font-weight: 600; letter-spacing: .02em;
+  padding: .2rem .6rem; border-radius: 999px;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35);
+}
+
+/* ---------- Risk / coverage tags ---------- */
+.tag {
+  display: inline-block; font-size: .62rem; font-weight: 700; text-transform: uppercase;
+  padding: .1rem .45rem; border-radius: .3rem; margin-right: .2rem; vertical-align: middle;
+  background: #e0e7ff; color: #3730a3;
+}
+.tag.asi { background: #fee2e2; color: #991b1b; }
+.tag.full { background: #dcfce7; color: #166534; }
+.tag.partial { background: #fef9c3; color: #854d0e; }
+.tag.time { background: #e0f2fe; color: #075985; }
+[data-md-color-scheme="slate"] .tag { filter: brightness(.9) saturate(1.2); }
+
+/* ---------- Grid cards tweaks ---------- */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card { border-radius: .75rem; transition: transform .15s ease, box-shadow .15s ease; }
+.md-typeset .grid.cards > ul > li:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15, 118, 110, .18); }
+
+/* ---------- Camp elevation strip ---------- */
+.elevation {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  font-size: .75rem; font-weight: 600; margin: 0 0 1.2rem;
+}
+.elevation span { padding: .25rem .6rem; border-radius: .4rem; background: var(--md-code-bg-color); }
+.elevation span.here { background: var(--md-primary-fg-color); color: #fff; }
+
+/* ---------- Ascent steps ---------- */
+.md-typeset .admonition.deploy, .md-typeset details.deploy { border-color: #0ea5e9; }
+.md-typeset .deploy > .admonition-title, .md-typeset .deploy > summary { background-color: rgba(14,165,233,.1); }
+.md-typeset .deploy > .admonition-title::before, .md-typeset .deploy > summary::before {
+  background-color: #0ea5e9;
+  -webkit-mask-image: var(--md-admonition-icon--abstract); mask-image: var(--md-admonition-icon--abstract);
+}
+.md-typeset .admonition.exploit, .md-typeset details.exploit { border-color: #ef4444; }
+.md-typeset .exploit > .admonition-title, .md-typeset .exploit > summary { background-color: rgba(239,68,68,.1); }
+.md-typeset .exploit > .admonition-title::before, .md-typeset .exploit > summary::before {
+  background-color: #ef4444;
+  -webkit-mask-image: var(--md-admonition-icon--bug); mask-image: var(--md-admonition-icon--bug);
+}
+.md-typeset .admonition.fix, .md-typeset details.fix { border-color: #22c55e; }
+.md-typeset .fix > .admonition-title, .md-typeset .fix > summary { background-color: rgba(34,197,94,.1); }
+.md-typeset .fix > .admonition-title::before, .md-typeset .fix > summary::before {
+  background-color: #22c55e;
+  -webkit-mask-image: var(--md-admonition-icon--success); mask-image: var(--md-admonition-icon--success);
+}
+.md-typeset .admonition.validate, .md-typeset details.validate { border-color: #a855f7; }
+.md-typeset .validate > .admonition-title, .md-typeset .validate > summary { background-color: rgba(168,85,247,.1); }
+.md-typeset .validate > .admonition-title::before, .md-typeset .validate > summary::before {
+  background-color: #a855f7;
+  -webkit-mask-image: var(--md-admonition-icon--question); mask-image: var(--md-admonition-icon--question);
+}
+
+.closing-quote { text-align: center; font-style: italic; opacity: .8; margin: 2.5rem 0 1rem; }
