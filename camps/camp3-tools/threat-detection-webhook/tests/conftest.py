@@ -13,3 +13,9 @@ def sample():
     def _load(name: str) -> dict:
         return json.loads((ROOT / "samples" / name).read_text())
     return _load
+
+
+@pytest.fixture(autouse=True)
+def _fresh_rate_limiter(monkeypatch):
+    import policy
+    monkeypatch.setattr(policy, "DEFAULT_LIMITER", policy.ConversationRateLimiter())

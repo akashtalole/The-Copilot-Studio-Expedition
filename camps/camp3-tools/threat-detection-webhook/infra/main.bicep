@@ -134,6 +134,12 @@ resource site 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'ALLOWED_EMAIL_DOMAINS', value: allowedEmailDomains }
         { name: 'ALLOWED_URL_DOMAINS', value: '${allowedEmailDomains},aka.ms,microsoft.com' }
         { name: 'BLOCKED_TOOLS', value: '' }
+        { name: 'MAX_SIDE_EFFECTS_PER_CONVERSATION', value: '10' }
+        { name: 'RATE_WINDOW_SECONDS', value: '600' }
+        { name: 'TOOL_MANIFEST_JSON', value: '' }
+        { name: 'STRICT_TOOL_MANIFEST', value: 'false' }
+        { name: 'DELEGATED_WRITE_ALLOWLIST', value: '' }
+        { name: 'TRIGGER_WRITE_ALLOWLIST', value: '' }
       ]
     }
     functionAppConfig: {

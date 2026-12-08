@@ -38,3 +38,8 @@ A user asks Trailhead to email a policy to a colleague. The planner fills a `bcc
 ## Practise it
 
 Climb **[Camp 3](../camps/camp3-tools.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A1 Zero-Click Inbox](../advanced/a1-zero-click-inbox.md)
+- [A5 Breadcrumbs](../advanced/a5-breadcrumbs.md)

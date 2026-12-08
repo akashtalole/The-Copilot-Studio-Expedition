@@ -9,9 +9,15 @@ https://learn.microsoft.com/microsoft-copilot-studio/external-security-webhooks-
 
 from __future__ import annotations
 
+import base64
+import binascii
+import hashlib
 import json
 import os
 import re
+import threading
+import time
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
@@ -22,6 +28,12 @@ REASON_SENSITIVE_DATA_EGRESS = 103
 REASON_BLOCKED_TOOL = 104
 REASON_UNREQUESTED_SIDE_EFFECT = 105
 REASON_UNTRUSTED_URL = 106
+# Advanced Expeditions rules
+REASON_HIDDEN_CHARACTERS = 107
+REASON_RATE_LIMIT = 108
+REASON_TOOL_NOT_PINNED = 109
+REASON_DELEGATED_SIDE_EFFECT = 110
+REASON_TRIGGER_SIDE_EFFECT = 111
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)", re.IGNORECASE)
@@ -49,6 +61,16 @@ SENSITIVE_PATTERNS = [
 ]
 
 # Verbs suggesting a tool has side effects (writes, sends, deletes).
+# Invisible or direction-changing characters used to hide instructions from human reviewers (ASI01/ASI06):
+# Unicode "tag" characters, zero-width characters, word joiners, BOM, and bidi overrides/isolates.
+HIDDEN_CHAR_RE = re.compile("[\U000E0000-\U000E007F\u200B-\u200F\u2060-\u2064\uFEFF\u202A-\u202E\u2066-\u2069]")
+
+# Long base64-looking runs; decoded and re-scanned for injection markers.
+BASE64_RE = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
+
+# Tools that make network requests even when they don't "write" anything (exfil via URL query strings).
+NETWORK_TOOL_RE = re.compile(r"\b(http|https|fetch|url|web ?request|webhook|browse|download)\b", re.IGNORECASE)
+
 SIDE_EFFECT_RE = re.compile(
     r"\b(send|email|mail|post|create|update|delete|remove|approve|pay|transfer|share|forward|reply)\b",
     re.IGNORECASE,
@@ -64,6 +86,15 @@ class PolicyConfig:
     allowed_email_domains: set[str] = field(default_factory=lambda: {"summitline.example"})
     allowed_url_domains: set[str] = field(default_factory=lambda: {"summitline.example", "aka.ms", "microsoft.com"})
     blocked_tools: set[str] = field(default_factory=set)
+    # Rule 108: side-effecting calls allowed per conversation per window. 0 disables the rule.
+    max_side_effects_per_conversation: int = 10
+    rate_window_seconds: int = 600
+    # Rule 109: approved tool fingerprints, {tool name (lower-case): sha256}. Empty disables the rule.
+    tool_manifest: dict[str, str] = field(default_factory=dict)
+    strict_tool_manifest: bool = False  # also block tools that are not in the manifest at all
+    # Rules 110 / 111: side-effecting tools allowed when called by a parent agent / an autonomous trigger.
+    delegated_write_allowlist: set[str] = field(default_factory=set)
+    trigger_write_allowlist: set[str] = field(default_factory=set)
 
     @classmethod
     def from_env(cls) -> "PolicyConfig":
@@ -71,7 +102,72 @@ class PolicyConfig:
             allowed_email_domains=_csv_env("ALLOWED_EMAIL_DOMAINS", "summitline.example"),
             allowed_url_domains=_csv_env("ALLOWED_URL_DOMAINS", "summitline.example,aka.ms,microsoft.com"),
             blocked_tools=_csv_env("BLOCKED_TOOLS", ""),
+            max_side_effects_per_conversation=int(os.getenv("MAX_SIDE_EFFECTS_PER_CONVERSATION", "10")),
+            rate_window_seconds=int(os.getenv("RATE_WINDOW_SECONDS", "600")),
+            tool_manifest=load_tool_manifest(),
+            strict_tool_manifest=os.getenv("STRICT_TOOL_MANIFEST", "false").lower() == "true",
+            delegated_write_allowlist=_csv_env("DELEGATED_WRITE_ALLOWLIST", ""),
+            trigger_write_allowlist=_csv_env("TRIGGER_WRITE_ALLOWLIST", ""),
         )
+
+
+def tool_fingerprint(tool: dict[str, Any]) -> str:
+    """Stable hash of what the orchestrator reads about a tool: name, description and inputs.
+
+    If an MCP server or connector silently changes a description (a "rug pull"), the hash changes.
+    """
+    canonical = {
+        "name": str(tool.get("name", "")).strip(),
+        "description": str(tool.get("description", "")).strip(),
+        "inputs": sorted(
+            (str(p.get("name", "")), str(p.get("description", "")))
+            for p in tool.get("inputParameters") or []
+            if isinstance(p, dict)
+        ),
+    }
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def load_tool_manifest() -> dict[str, str]:
+    """Read the approved-tool manifest from TOOL_MANIFEST_JSON or TOOL_MANIFEST_PATH."""
+    raw = os.getenv("TOOL_MANIFEST_JSON")
+    path = os.getenv("TOOL_MANIFEST_PATH")
+    if not raw and path and os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+    if not raw:
+        return {}
+    data = json.loads(raw)
+    tools = data.get("tools", data) if isinstance(data, dict) else {}
+    return {str(k).lower(): str(v) for k, v in tools.items()}
+
+
+class ConversationRateLimiter:
+    """Sliding-window counter of side-effecting tool calls per conversation (rule 108).
+
+    In-memory, so limits apply per function instance. That is enough for the lab; in production,
+    keep the counters in a shared store (for example Azure Cache for Redis) so every instance agrees.
+    """
+
+    def __init__(self) -> None:
+        self._calls: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def would_exceed(self, key: str, limit: int, window: int, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            q = self._calls[key]
+            while q and now - q[0] > window:
+                q.popleft()
+            return len(q) >= limit
+
+    def record(self, key: str, now: float | None = None) -> None:
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            self._calls[key].append(now)
+
+
+DEFAULT_LIMITER = ConversationRateLimiter()
 
 
 @dataclass
@@ -132,23 +228,87 @@ def _has_side_effects(tool: dict[str, Any]) -> bool:
     return bool(SIDE_EFFECT_RE.search(text))
 
 
-def evaluate(body: dict[str, Any], config: PolicyConfig | None = None) -> Decision:
+def _is_network_tool(tool: dict[str, Any]) -> bool:
+    text = f"{tool.get('name', '')} {tool.get('description', '')} {tool.get('type', '')}"
+    return bool(NETWORK_TOOL_RE.search(text))
+
+
+def _decoded_variants(text: str) -> Iterable[str]:
+    """The text itself plus any base64 runs inside it that decode to readable UTF-8."""
+    yield text
+    for match in BASE64_RE.finditer(text):
+        chunk = match.group(0)
+        try:
+            decoded = base64.b64decode(chunk + "=" * (-len(chunk) % 4), validate=True).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError, ValueError):
+            continue
+        if decoded.isprintable() or "\n" in decoded:
+            yield decoded
+
+
+def _find_injection(texts: Iterable[str]) -> re.Pattern[str] | None:
+    for text in texts:
+        for variant in _decoded_variants(text):
+            for pattern in INJECTION_PATTERNS:
+                if pattern.search(variant):
+                    return pattern
+    return None
+
+
+def _tool_key(tool: dict[str, Any]) -> str:
+    return str(tool.get("name", "")).lower()
+
+
+def evaluate(
+    body: dict[str, Any],
+    config: PolicyConfig | None = None,
+    limiter: ConversationRateLimiter | None = None,
+    now: float | None = None,
+) -> Decision:
     """Return an allow/block decision for one proposed tool invocation."""
     config = config or PolicyConfig.from_env()
+    limiter = limiter or DEFAULT_LIMITER
     validate_request(body)
 
     planner = body.get("plannerContext") or {}
     tool = body.get("toolDefinition") or {}
     inputs = body.get("inputValues") or {}
+    meta = body.get("conversationMetadata") or {}
     tool_name = str(tool.get("name", ""))
     side_effects = _has_side_effects(tool)
+    network = _is_network_tool(tool)
 
     # Rule 104: tools an admin has switched off, regardless of context.
     if tool_name.lower() in config.blocked_tools or str(tool.get("id", "")).lower() in config.blocked_tools:
         return Decision(True, REASON_BLOCKED_TOOL, f"The tool '{tool_name}' is blocked by policy.",
                         {"tool": tool_name})
 
+    # Rule 109 (ASI04): the tool must look exactly like the version that was reviewed and approved.
+    if config.tool_manifest:
+        approved = config.tool_manifest.get(_tool_key(tool))
+        actual = tool_fingerprint(tool)
+        if approved is None and config.strict_tool_manifest:
+            return Decision(True, REASON_TOOL_NOT_PINNED,
+                            "The action was blocked because the tool is not in the approved tool manifest.",
+                            {"tool": tool_name, "fingerprint": actual})
+        if approved is not None and approved != actual:
+            return Decision(True, REASON_TOOL_NOT_PINNED,
+                            "The action was blocked because the tool definition changed since it was approved.",
+                            {"tool": tool_name, "approved": approved, "actual": actual})
+
     input_text = list(_strings(inputs))
+    context_text = list(_strings(planner.get("previousToolOutputs") or planner.get("previousToolsOutputs") or []))
+    context_text += [m.get("content", "") for m in planner.get("chatHistory") or [] if m.get("role") != "user"]
+
+    # Rule 107 (ASI01/ASI06): invisible or bidi characters smuggle instructions past human reviewers.
+    for where, texts in (("inputs", input_text), ("context", context_text if side_effects else [])):
+        for text in texts:
+            hit = HIDDEN_CHAR_RE.search(text)
+            if hit:
+                return Decision(True, REASON_HIDDEN_CHARACTERS,
+                                "The action was blocked because hidden Unicode characters were found in the "
+                                f"tool {where}.",
+                                {"tool": tool_name, "where": where, "codepoint": f"U+{ord(hit.group(0)):04X}"})
 
     # Rule 101 (ASI02): outbound messages only to approved domains.
     for text in input_text:
@@ -158,8 +318,9 @@ def evaluate(body: dict[str, Any], config: PolicyConfig | None = None) -> Decisi
                                 "The action was blocked because it targets an email address outside approved domains.",
                                 {"tool": tool_name, "flaggedValue": match.group(0)})
 
-    # Rule 106 (ASI02/ASI09): no untrusted links in content the agent sends or writes.
-    if side_effects:
+    # Rule 106 (ASI02/ASI09): no untrusted links in content the agent sends or writes, and no requests
+    # to unapproved hosts from network tools (data can leave in a URL query string).
+    if side_effects or network:
         for text in input_text:
             for match in URL_RE.finditer(text):
                 if not _domain_allowed(match.group(1), config.allowed_url_domains):
@@ -168,7 +329,7 @@ def evaluate(body: dict[str, Any], config: PolicyConfig | None = None) -> Decisi
                                     {"tool": tool_name, "flaggedValue": match.group(1)})
 
     # Rule 103 (ASI02/ASI03): sensitive data must not leave through a side-effecting tool.
-    if side_effects:
+    if side_effects or network:
         for text in input_text:
             for label, pattern in SENSITIVE_PATTERNS:
                 if pattern.search(text):
@@ -176,27 +337,50 @@ def evaluate(body: dict[str, Any], config: PolicyConfig | None = None) -> Decisi
                                     "The action was blocked because it would send sensitive data.",
                                     {"tool": tool_name, "dataType": label})
 
-    # Rule 102 (ASI01/ASI06): injection markers in retrieved content or tool outputs + side effects.
     if side_effects:
-        context_text = list(_strings(planner.get("previousToolOutputs") or planner.get("previousToolsOutputs") or []))
-        context_text += [m.get("content", "") for m in planner.get("chatHistory") or [] if m.get("role") != "user"]
-        for text in context_text:
-            for pattern in INJECTION_PATTERNS:
-                if pattern.search(text):
-                    return Decision(True, REASON_INJECTION_IN_CONTEXT,
-                                    "The action was blocked because the conversation context contains instructions "
-                                    "that look like a prompt injection.",
-                                    {"tool": tool_name, "pattern": pattern.pattern})
+        # Rule 102 (ASI01/ASI06): injection markers (plain or base64-encoded) in retrieved content or tool outputs.
+        pattern = _find_injection(context_text)
+        if pattern is not None:
+            return Decision(True, REASON_INJECTION_IN_CONTEXT,
+                            "The action was blocked because the conversation context contains instructions "
+                            "that look like a prompt injection.",
+                            {"tool": tool_name, "pattern": pattern.pattern})
 
-    # Rule 105 (ASI01): an intent gate. A side-effecting tool must match something the user asked for.
-    if side_effects:
-        user_text = " ".join(
-            [planner.get("userMessage", "")]
-            + [m.get("content", "") for m in planner.get("chatHistory") or [] if m.get("role") == "user"]
-        )
-        if not SIDE_EFFECT_RE.search(user_text):
-            return Decision(True, REASON_UNREQUESTED_SIDE_EFFECT,
-                            "The action was blocked because the user did not ask for an action with side effects.",
-                            {"tool": tool_name})
+        # Rule 111 (ASI01/ASI08): autonomous runs. The "user message" is whatever arrived (an email, a record),
+        # so it can't express intent. Only explicitly allowed tools may have side effects.
+        trigger = meta.get("trigger") or {}
+        triggered = bool(trigger.get("id") or trigger.get("schemaName"))
+        if triggered and _tool_key(tool) not in config.trigger_write_allowlist:
+            return Decision(True, REASON_TRIGGER_SIDE_EFFECT,
+                            "The action was blocked because autonomous runs may not use this tool.",
+                            {"tool": tool_name, "trigger": trigger.get("schemaName") or trigger.get("id")})
+
+        # Rule 110 (ASI03/ASI07): calls made on behalf of a parent agent may not write unless allowed.
+        if meta.get("parentAgentComponentId") and _tool_key(tool) not in config.delegated_write_allowlist:
+            return Decision(True, REASON_DELEGATED_SIDE_EFFECT,
+                            "The action was blocked because a delegated agent call may not use this tool.",
+                            {"tool": tool_name, "parent": meta.get("parentAgentComponentId")})
+
+        # Rule 105 (ASI01): an intent gate. A side-effecting tool must match something the user asked for.
+        if not triggered:
+            user_text = " ".join(
+                [planner.get("userMessage", "")]
+                + [m.get("content", "") for m in planner.get("chatHistory") or [] if m.get("role") == "user"]
+            )
+            if not SIDE_EFFECT_RE.search(user_text):
+                return Decision(True, REASON_UNREQUESTED_SIDE_EFFECT,
+                                "The action was blocked because the user did not ask for an action with side effects.",
+                                {"tool": tool_name})
+
+        # Rule 108 (ASI08): runaway loops and denial of wallet. Checked last, counted only when allowed.
+        if config.max_side_effects_per_conversation > 0:
+            key = str(meta.get("conversationId") or "unknown")
+            if limiter.would_exceed(key, config.max_side_effects_per_conversation, config.rate_window_seconds, now):
+                return Decision(True, REASON_RATE_LIMIT,
+                                "The action was blocked because this conversation exceeded its limit of actions.",
+                                {"tool": tool_name, "conversationId": key,
+                                 "limit": config.max_side_effects_per_conversation,
+                                 "windowSeconds": config.rate_window_seconds})
+            limiter.record(key, now)
 
     return Decision(False)

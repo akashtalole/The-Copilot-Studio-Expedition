@@ -15,7 +15,7 @@ import time
 
 import azure.functions as func
 
-from policy import PolicyConfig, RequestValidationError, evaluate
+from policy import PolicyConfig, RequestValidationError, evaluate, tool_fingerprint
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)  # Auth is enforced by Entra ID (Easy Auth)
 log = logging.getLogger("threat-detection")
@@ -88,6 +88,10 @@ def analyze_tool_execution(req: func.HttpRequest) -> func.HttpResponse:
         "blocked": decision.block,
         "reasonCode": decision.reason_code,
         "tool": body.get("toolDefinition", {}).get("name"),
+        # Fingerprint of the tool definition: lets you build an approved manifest from logs (rule 109).
+        "toolHash": tool_fingerprint(body.get("toolDefinition", {})),
+        "delegated": bool(meta.get("parentAgentComponentId")),
+        "triggered": bool((meta.get("trigger") or {}).get("id")),
         "agentId": meta.get("agent", {}).get("id"),
         "environmentId": meta.get("agent", {}).get("environmentId"),
         "conversationId": meta.get("conversationId"),

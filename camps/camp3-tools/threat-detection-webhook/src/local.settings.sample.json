@@ -6,6 +6,12 @@
     "ALLOW_UNAUTHENTICATED_LOCAL": "true",
     "ALLOWED_EMAIL_DOMAINS": "summitline.example",
     "ALLOWED_URL_DOMAINS": "summitline.example,aka.ms,microsoft.com",
-    "BLOCKED_TOOLS": ""
+    "BLOCKED_TOOLS": "",
+    "MAX_SIDE_EFFECTS_PER_CONVERSATION": "10",
+    "RATE_WINDOW_SECONDS": "600",
+    "TOOL_MANIFEST_JSON": "",
+    "STRICT_TOOL_MANIFEST": "false",
+    "DELEGATED_WRITE_ALLOWLIST": "",
+    "TRIGGER_WRITE_ALLOWLIST": ""
   }
 }

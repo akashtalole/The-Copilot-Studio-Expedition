@@ -21,6 +21,10 @@ At each one you exploit a class of agentic risk and fix it with Microsoft-native
 | Camp 5 | Observation Peak | ASI10, ASI08 | Purview audit, Sentinel hunting, rogue-agent runbook |
 | Summit | Red vs Blue | All | Capstone exercise and review scorecard |
 
+**Advanced Expeditions** add eight standalone scenarios: zero-click email triggers, invisible-ink
+injection, MCP rug pulls, multi-turn crescendo jailbreaks, response-channel exfiltration, delegation
+chains, denial of wallet, and shadow agents. Each comes with runnable material in `camps/advanced/`.
+
 The site also includes a **Field Guide** with one page per OWASP ASI risk (Copilot Studio specifics,
 Microsoft controls, review checklist), a printable **minimum safe baseline**, and a framework crosswalk.
 
@@ -29,6 +33,8 @@ Microsoft controls, review checklist), a printable **minimum safe baseline**, an
 ```
 docs/                 MkDocs Material site (published to GitHub Pages)
 camps/                Lab materials: instructions, poisoned docs, attack test sets, code
+  advanced/           Advanced Expeditions: payload generator and scanner, MCP rug-pull
+                      server and pin checker, test sets, KQL
   camp3-tools/threat-detection-webhook/
                       Azure Functions (Python) implementation of the Copilot Studio
                       external threat detection API, with tests and azd/Bicep infra

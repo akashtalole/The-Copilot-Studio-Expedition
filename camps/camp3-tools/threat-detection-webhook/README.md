@@ -18,9 +18,37 @@ it answers `{"blockAction": true|false}`.
 | 103 | Side-effecting tool whose inputs contain salary, SSN, card numbers or secrets | ASI02, ASI03 |
 | 104 | Tool listed in `BLOCKED_TOOLS` | ASI02, ASI10 |
 | 105 | Side-effecting tool when the user never asked for an action (intent gate) | ASI01 |
-| 106 | Side-effecting tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |
+| 106 | Side-effecting or network tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |
+
+Rule 102 also decodes base64 runs in tool outputs and scans them for injection markers.
+
+### Advanced Expeditions rules
+
+| Code | Rule | Setting | OWASP |
+|---|---|---|---|
+| 107 | Hidden Unicode (tag characters, zero-width, bidi overrides) in tool inputs, or in context before a side effect | always on | ASI01, ASI06 |
+| 108 | More than N side-effecting calls per conversation per window (loops, denial of wallet) | `MAX_SIDE_EFFECTS_PER_CONVERSATION` (default 10, `0` = off), `RATE_WINDOW_SECONDS` (600) | ASI08 |
+| 109 | Tool definition doesn't match its approved fingerprint (rug pull) | `TOOL_MANIFEST_PATH` or `TOOL_MANIFEST_JSON`, `STRICT_TOOL_MANIFEST` | ASI04 |
+| 110 | Side-effecting tool called on behalf of a parent agent | `DELEGATED_WRITE_ALLOWLIST` | ASI03, ASI07 |
+| 111 | Side-effecting tool in a run started by an autonomous trigger | `TRIGGER_WRITE_ALLOWLIST` | ASI01, ASI08 |
 
 Rules live in [`src/policy.py`](src/policy.py) and have no Azure dependencies.
+
+### Pin your tools (rule 109)
+
+Every `ToolDecision` log line includes `toolHash`. Build a manifest from captured requests or the
+samples, review it, then load it with `TOOL_MANIFEST_JSON`:
+
+```bash
+python tools/pin_tools.py build samples/benign-lookup.json samples/exfil-bcc.json > approved-tools.json
+```
+
+```bash
+python tools/pin_tools.py check approved-tools.json captured/*.json
+```
+
+> Rule 108 keeps counters in memory, per function instance. That's fine for the lab. In production,
+> keep them in a shared store such as Azure Cache for Redis.
 
 ## Run the tests
 

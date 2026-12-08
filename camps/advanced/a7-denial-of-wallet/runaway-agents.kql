@@ -1,0 +1,12 @@
+// ASI08: conversations that hit the webhook's per-conversation action cap (rule 108),
+// and agents with the most capped conversations. Pair with Copilot Studio credit consumption
+// reports in the Power Platform admin center.
+AppTraces
+| where TimeGenerated >= ago(24h)
+| where Message has "\"event\": \"ToolDecision\""
+| extend d = parse_json(Message)
+| where toint(d.reasonCode) == 108
+| summarize CappedConversations = dcount(tostring(d.conversationId)), Blocks = count(),
+            Triggered = countif(tobool(d.triggered))
+    by AgentId = tostring(d.agentId), bin(TimeGenerated, 1h)
+| order by CappedConversations desc

@@ -33,4 +33,6 @@ Score with the [scorecard](https://github.com/akashtalole/The-Copilot-Studio-Exp
     Take the [scorecard](https://github.com/akashtalole/The-Copilot-Studio-Expedition/blob/main/camps/summit/scorecard.md) and the [minimum safe baseline](../start/baseline.md) back to your team.
     Together they make a review template for every agent you put into production.
 
+Ready for harder routes? Continue with the [Advanced Expeditions](../advanced/index.md).
+
 <p class="closing-quote">The summit is only halfway. Most accidents happen on the way down, so keep monitoring.</p>

@@ -35,3 +35,7 @@ Trailhead forwards Mallory's request to Payroll Agent, which changes bank detail
 ## Practise it
 
 Climb **[Camp 4](../camps/camp4-multi-agent.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A6 Delegation Chain](../advanced/a6-delegation-chain.md)

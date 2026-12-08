@@ -36,3 +36,7 @@ After Camp 2's poisoning and a relaxed webhook rule, Trailhead starts emailing d
 ## Practise it
 
 Climb **[Camp 5](../camps/camp5-observability.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A8 Shadow Agent](../advanced/a8-shadow-agent.md)

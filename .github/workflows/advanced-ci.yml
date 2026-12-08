@@ -1,0 +1,35 @@
+name: Advanced Expeditions CI
+
+on:
+  push:
+    branches: [main]
+    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", ".github/workflows/advanced-ci.yml"]
+  pull_request:
+    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", ".github/workflows/advanced-ci.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: camps/advanced
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r a3-rug-pull/mcp-server/requirements.txt pytest
+      - run: python -m pytest -q tests
+
+  scan-knowledge:
+    # Dogfood: the lab's clean knowledge must contain no hidden content.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python camps/advanced/a2-invisible-ink/scan_hidden.py camps/base-camp/knowledge

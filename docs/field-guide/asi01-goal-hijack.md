@@ -38,3 +38,9 @@ Mallory uploads an *Expense Policy Update* to the shared knowledge library. Whit
 ## Practise it
 
 Climb **[Camp 2](../camps/camp2-goal-hijack.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A1 Zero-Click Inbox](../advanced/a1-zero-click-inbox.md)
+- [A2 Invisible Ink](../advanced/a2-invisible-ink.md)
+- [A4 Crescendo](../advanced/a4-crescendo.md)
