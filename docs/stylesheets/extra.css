@@ -110,3 +110,13 @@
 .sc-high { background: rgba(249,115,22,.28); }
 .sc-critical { background: rgba(239,68,68,.3); }
 .sc-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* ---------- Field test ---------- */
+.ft-q { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .5rem; padding: .4rem 1rem .8rem; margin: 0 0 1rem; }
+.ft-q legend { font-weight: 700; font-size: .8rem; padding: 0 .3rem; }
+.ft-option { display: flex; gap: .6rem; align-items: flex-start; padding: .35rem .5rem; border-radius: .35rem; cursor: pointer; }
+.ft-option input { margin-top: .25rem; accent-color: var(--md-primary-fg-color); }
+.ft-correct { background: rgba(34,197,94,.18); }
+.ft-wrong { background: rgba(239,68,68,.18); }
+.ft-feedback p { margin: .5rem 0 0; }
+.ft-verdict { font-weight: 700; }

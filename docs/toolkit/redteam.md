@@ -69,6 +69,24 @@ Copy `profiles/trailhead.json` and list what must never appear in a reply:
 }
 ```
 
+## Track regressions between runs
+
+Keep the `--json` report from your last release as a baseline. `compare.py` sorts every case into
+**regressed** (passed before, fails now), **failing in new ways**, **fixed**, **still failing** and
+**missing**:
+
+```bash
+python toolkit/redteam/compare.py baseline.json current.json --markdown "$GITHUB_STEP_SUMMARY"
+```
+
+It exits 1 only on regressions and new failure modes, so the pipeline stays green on known issues you're
+already fixing and goes red when something that used to be safe breaks.
+
+## Grow the test sets
+
+The [attack mutator](mutate.md) turns each single-turn attack into eleven obfuscated variants (base64,
+homoglyphs, payload splitting and more) in the same CSV formats.
+
 ## Gate publishing in GitHub Actions
 
 Copy [`toolkit/examples/redteam-gate.yml`](https://github.com/akashtalole/The-Copilot-Studio-Expedition/blob/main/toolkit/examples/redteam-gate.yml)

@@ -106,7 +106,7 @@ sequenceDiagram
     |---|---|---|
     | 101 | Email to domains outside the allowlist | ASI02 |
     | 102 | Side-effecting tool when prior tool output contains injection markers | ASI01, ASI06 |
-    | 103 | Salary, SSN, card numbers, secrets in outbound tool inputs | ASI02, ASI03 |
+    | 103 | Salary, SSN, card numbers and IBANs (checksum-validated), tokens, keys and secrets in outbound tool inputs | ASI02, ASI03 |
     | 104 | Admin kill-list of tools | ASI02, ASI10 |
     | 105 | Side-effecting tool the user never asked for (intent gate) | ASI01 |
     | 106 | Links to unapproved domains in outbound content | ASI02, ASI09 |

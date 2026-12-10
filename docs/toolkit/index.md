@@ -41,6 +41,23 @@ can run on every change, so a fix you made in Camp 2 stays fixed after the next 
 
     <span class="tag asi">ASI01–ASI10</span>
 
+-   :material-dna:{ .lg .middle } **[Attack mutator](mutate.md)**
+
+    ---
+
+    Turns each attack into eleven variants (base64, homoglyphs, zero-width, payload splitting,
+    role-play) in Copilot Studio's import formats.
+
+    <span class="tag asi">ASI01</span> <span class="tag asi">ASI06</span>
+
+-   :material-clipboard-check:{ .lg .middle } **[Field test](field-test.md)**
+
+    ---
+
+    A 15-question scenario quiz across all ten risks, with explanations and a list of what to revisit.
+
+    <span class="tag asi">ASI01–ASI10</span>
+
 </div>
 
 ## How the pieces fit
@@ -54,7 +71,9 @@ flowchart LR
     PR --> W[Threat-detection webhook<br/>policy-as-code]
     W --> S[Sentinel alerts<br/>Camp 5]
     S -. new attack found .-> T[Add a row to a test set]
-    T --> R
+    T --> M[Attack mutator]
+    M --> R
+    R --> C[compare.py<br/>regressions vs last release]
 ```
 
 Every tool runs on Python 3.10+ with no extra packages, so the same commands work on a laptop and in CI.
