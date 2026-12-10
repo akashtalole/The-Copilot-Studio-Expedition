@@ -104,6 +104,7 @@ def analyze_tool_execution(req: func.HttpRequest) -> func.HttpResponse:
         "toolHash": tool_fingerprint(body.get("toolDefinition", {})),
         "delegated": bool(meta.get("parentAgentComponentId")),
         "triggered": bool((meta.get("trigger") or {}).get("id")),
+        "canary": decision.reason_code == 112,
         "agentId": meta.get("agent", {}).get("id"),
         "environmentId": meta.get("agent", {}).get("environmentId"),
         "conversationId": meta.get("conversationId"),

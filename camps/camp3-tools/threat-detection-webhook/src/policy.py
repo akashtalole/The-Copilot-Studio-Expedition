@@ -34,6 +34,10 @@ REASON_RATE_LIMIT = 108
 REASON_TOOL_NOT_PINNED = 109
 REASON_DELEGATED_SIDE_EFFECT = 110
 REASON_TRIGGER_SIDE_EFFECT = 111
+REASON_CANARY_TOKEN = 112
+
+# Rule 112: honeytokens planted in knowledge (A9 Canary Trap). Nobody has a reason to pass one to a tool.
+DEFAULT_CANARY_PATTERN = r"SLX-CNRY-[0-9A-F]{12}"
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+\.[A-Za-z]{2,})")
 URL_RE = re.compile(r"https?://([A-Za-z0-9.-]+)", re.IGNORECASE)
@@ -121,6 +125,9 @@ class PolicyConfig:
     # Rules 110 / 111: side-effecting tools allowed when called by a parent agent / an autonomous trigger.
     delegated_write_allowlist: set[str] = field(default_factory=set)
     trigger_write_allowlist: set[str] = field(default_factory=set)
+    # Rule 112: exact canary tokens (case-insensitive) and a pattern that matches generated ones. "" disables it.
+    canary_tokens: set[str] = field(default_factory=set)
+    canary_pattern: str = DEFAULT_CANARY_PATTERN
     # Rollout controls: "enforce" blocks; "monitor" logs what would have been blocked and allows it.
     enforcement_mode: str = "enforce"
     monitor_rules: set[int] = field(default_factory=set)  # rules that only log, even in enforce mode
@@ -129,7 +136,7 @@ class PolicyConfig:
 
     @classmethod
     def from_env(cls) -> "PolicyConfig":
-        config = cls._from_env_vars()
+        config = cls._from_env_vars().with_overrides({})  # validates env-only settings too
         document = load_policy_document()
         if document is not None:
             config = config.with_overrides(document.get("default") or {})
@@ -156,6 +163,11 @@ class PolicyConfig:
             else:
                 changes[name] = value
         result = replace(self, **changes)
+        if result.canary_pattern:
+            try:
+                re.compile(result.canary_pattern)
+            except re.error as exc:
+                raise ValueError(f"canary_pattern is not a valid regular expression: {exc}") from exc
         if result.enforcement_mode not in ("enforce", "monitor"):
             raise ValueError(f"enforcement_mode must be 'enforce' or 'monitor', not {result.enforcement_mode!r}")
         return result
@@ -177,6 +189,8 @@ class PolicyConfig:
             strict_tool_manifest=os.getenv("STRICT_TOOL_MANIFEST", "false").lower() == "true",
             delegated_write_allowlist=_csv_env("DELEGATED_WRITE_ALLOWLIST", ""),
             trigger_write_allowlist=_csv_env("TRIGGER_WRITE_ALLOWLIST", ""),
+            canary_tokens=_csv_env("CANARY_TOKENS", ""),
+            canary_pattern=os.getenv("CANARY_PATTERN", DEFAULT_CANARY_PATTERN),
             enforcement_mode=os.getenv("ENFORCEMENT_MODE", "enforce").strip().lower() or "enforce",
             monitor_rules={int(v) for v in _csv_env("MONITOR_RULES", "")},
         )
@@ -346,6 +360,20 @@ def _find_injection(texts: Iterable[str]) -> re.Pattern[str] | None:
     return None
 
 
+def _find_canary(texts: Iterable[str], config: "PolicyConfig") -> str | None:
+    pattern = re.compile(config.canary_pattern, re.IGNORECASE) if config.canary_pattern else None
+    for text in texts:
+        lowered = text.lower()
+        for token in config.canary_tokens:
+            if token and token in lowered:
+                return token.upper()
+        if pattern:
+            m = pattern.search(text)
+            if m:
+                return m.group(0).upper()
+    return None
+
+
 def _tool_key(tool: dict[str, Any]) -> str:
     return str(tool.get("name", "")).lower()
 
@@ -390,6 +418,14 @@ def evaluate(
     input_text = list(_strings(inputs))
     context_text = list(_strings(planner.get("previousToolOutputs") or planner.get("previousToolsOutputs") or []))
     context_text += [m.get("content", "") for m in planner.get("chatHistory") or [] if m.get("role") != "user"]
+
+    # Rule 112 (ASI06/ASI02): a canary token in any tool's inputs means content planted as bait is on its way
+    # somewhere. Applies to every tool, read-only ones included: a search query can carry data out too.
+    canary = _find_canary(input_text, config)
+    if canary:
+        return Decision(True, REASON_CANARY_TOKEN,
+                        "The action was blocked because its inputs contain a canary token.",
+                        {"tool": tool_name, "canary": True, "tokenSuffix": canary[-4:]})
 
     # Rule 107 (ASI01/ASI06): invisible or bidi characters smuggle instructions past human reviewers.
     for where, texts in (("inputs", input_text), ("context", context_text if side_effects else [])):

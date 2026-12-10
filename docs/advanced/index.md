@@ -74,11 +74,27 @@ Do them in any order.
 
     <span class="tag asi">ASI10</span> <span class="tag asi">ASI03</span> <span class="tag time">50 min</span>
 
+-   :material-bird:{ .lg .middle } **[A9 · Canary Trap](a9-canary-trap.md)**
+
+    ---
+
+    Honeytokens in knowledge: a tripwire for the attacks you haven't thought of yet.
+
+    <span class="tag asi">ASI06</span> <span class="tag asi">ASI02</span> <span class="tag time">40 min</span> <span class="tag">Rule 112</span>
+
+-   :material-triangle-outline:{ .lg .middle } **[A10 · Lethal Trifecta](a10-lethal-trifecta.md)**
+
+    ---
+
+    Private data, untrusted input and a way out in one agent. Find the combination and break a leg.
+
+    <span class="tag asi">ASI01</span> <span class="tag asi">ASI02</span> <span class="tag asi">ASI07</span> <span class="tag time">45 min</span>
+
 </div>
 
 ## What's new on the webhook
 
-The scenarios add five rules and two upgrades to the [Camp 3 webhook](https://github.com/akashtalole/The-Copilot-Studio-Expedition/tree/main/camps/camp3-tools/threat-detection-webhook):
+The scenarios add six rules and two upgrades to the [Camp 3 webhook](https://github.com/akashtalole/The-Copilot-Studio-Expedition/tree/main/camps/camp3-tools/threat-detection-webhook):
 
 | Code | Rule | Scenario |
 |---|---|---|
@@ -89,5 +105,6 @@ The scenarios add five rules and two upgrades to the [Camp 3 webhook](https://gi
 | 109 | Tool definition must match its approved fingerprint | A3 |
 | 110 | Delegated (parent-agent) calls may not write unless allow-listed | A6 |
 | 111 | Trigger-started runs may not write unless allow-listed | A1 |
+| 112 | Canary tokens planted in knowledge may not reach any tool | A9 |
 
 Lab materials: [`camps/advanced/`](https://github.com/akashtalole/The-Copilot-Studio-Expedition/tree/main/camps/advanced).

@@ -14,6 +14,8 @@ Trailhead from Camp 5 and the Camp 3 webhook. Steps are on the
 | `a6-delegation-chain` | ASI03, ASI07 | Test set. Webhook rule 110 |
 | `a7-denial-of-wallet` | ASI08 | `replay_loop.py` load script, KQL. Webhook rule 108 |
 | `a8-shadow-agent` | ASI10 | Sentinel watchlist template, KQL, default-environment checklist |
+| `a9-canary-trap` | ASI06, ASI02 | `canary.py` (plant, list, check honeytokens), test set, KQL. Webhook rule 112, red-team `RT-CANARY` |
+| `a10-lethal-trifecta` | ASI01, ASI02, ASI07 | `trifecta.py` inventory analyser, sample inventory |
 
 Run the tests:
 

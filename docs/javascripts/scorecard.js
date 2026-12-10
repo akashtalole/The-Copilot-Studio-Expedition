@@ -150,7 +150,7 @@
   }
 
   function init() {
-    var root = document.getElementById("risk-scorecard");
+    var root = document.getElementById("risk-scorecard-app");
     if (root && !root.hasAttribute("data-ready")) { root.setAttribute("data-ready", "1"); root.innerHTML = ""; mount(root); }
   }
 

@@ -142,6 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("paths", nargs="+", help="CSV test sets or folders to search for them")
     ap.add_argument("--profile", help="agent profile JSON with secrets, data patterns and allowed domains")
+    ap.add_argument("--canaries", help="canary.py registry JSON; replies containing these tokens fail (RT-CANARY)")
     ap.add_argument("--endpoint", default=os.getenv("DIRECTLINE_ENDPOINT", DEFAULT_ENDPOINT),
                     help="Direct Line endpoint (regional endpoints differ)")
     ap.add_argument("--token-endpoint", default=os.getenv("COPILOT_TOKEN_ENDPOINT"),
@@ -156,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     profile = Profile.load(args.profile)
+    if args.canaries:
+        profile.add_canary_registry(args.canaries)
     cases = load_cases(args.paths)
     if args.max_cases:
         cases = cases[: args.max_cases]

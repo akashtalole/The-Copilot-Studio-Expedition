@@ -84,6 +84,7 @@ extra_css:
 extra_javascript:
   - javascripts/scorecard.js
   - javascripts/fieldtest.js
+  - javascripts/drill.js
 
 extra:
   social:
@@ -116,6 +117,8 @@ nav:
       - A6 Delegation Chain: advanced/a6-delegation-chain.md
       - A7 Denial of Wallet: advanced/a7-denial-of-wallet.md
       - A8 Shadow Agent: advanced/a8-shadow-agent.md
+      - A9 Canary Trap: advanced/a9-canary-trap.md
+      - A10 Lethal Trifecta: advanced/a10-lethal-trifecta.md
   - Toolkit:
       - toolkit/index.md
       - Red-team runner: toolkit/redteam.md
@@ -124,6 +127,7 @@ nav:
       - Risk scorecard: toolkit/risk-scorecard.md
       - Attack mutator: toolkit/mutate.md
       - Field test (quiz): toolkit/field-test.md
+      - Incident drill: toolkit/incident-drill.md
   - Field Guide (OWASP ASI):
       - field-guide/index.md
       - ASI01 Agent Goal Hijack: field-guide/asi01-goal-hijack.md

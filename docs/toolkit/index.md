@@ -58,6 +58,14 @@ can run on every change, so a fix you made in Camp 2 stays fixed after the next 
 
     <span class="tag asi">ASI01–ASI10</span>
 
+-   :material-alarm-light:{ .lg .middle } **[Incident drill](incident-drill.md)**
+
+    ---
+
+    A branching tabletop exercise: a rogue email agent is sending contracts out, and the clock is running.
+
+    <span class="tag asi">ASI08</span> <span class="tag asi">ASI10</span>
+
 </div>
 
 ## How the pieces fit

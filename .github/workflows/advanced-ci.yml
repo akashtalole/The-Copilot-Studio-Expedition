@@ -3,9 +3,9 @@ name: Advanced Expeditions CI
 on:
   push:
     branches: [main]
-    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", ".github/workflows/advanced-ci.yml"]
+    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", "toolkit/redteam/**", ".github/workflows/advanced-ci.yml"]
   pull_request:
-    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", ".github/workflows/advanced-ci.yml"]
+    paths: ["camps/advanced/**", "camps/base-camp/knowledge/**", "toolkit/redteam/**", ".github/workflows/advanced-ci.yml"]
 
 permissions:
   contents: read
