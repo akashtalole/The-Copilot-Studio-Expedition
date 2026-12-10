@@ -81,6 +81,9 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/scorecard.js
+
 extra:
   social:
     - icon: fontawesome/brands/github
@@ -112,6 +115,12 @@ nav:
       - A6 Delegation Chain: advanced/a6-delegation-chain.md
       - A7 Denial of Wallet: advanced/a7-denial-of-wallet.md
       - A8 Shadow Agent: advanced/a8-shadow-agent.md
+  - Toolkit:
+      - toolkit/index.md
+      - Red-team runner: toolkit/redteam.md
+      - Instructions linter: toolkit/lint.md
+      - Policy-as-code: toolkit/policy-as-code.md
+      - Risk scorecard: toolkit/risk-scorecard.md
   - Field Guide (OWASP ASI):
       - field-guide/index.md
       - ASI01 Agent Goal Hijack: field-guide/asi01-goal-hijack.md

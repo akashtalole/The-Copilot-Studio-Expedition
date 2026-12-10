@@ -1,0 +1,63 @@
+# Example: gate a Copilot Studio agent's promotion to production on the expedition checks.
+# Copy into your agent repository's .github/workflows/ folder. It expects:
+#   - agent instructions or a cloned agent under ./agent
+#   - red-team CSV test sets under ./tests/redteam and a profile at ./tests/redteam/profile.json
+#   - the TEST environment's Direct Line secret in the DIRECTLINE_SECRET repository secret
+name: Agent security gate
+
+on:
+  pull_request:
+    paths: ["agent/**", "tests/redteam/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write   # upload lint findings to code scanning
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: akashtalole/The-Copilot-Studio-Expedition
+          path: .expedition
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint instructions
+        run: python .expedition/toolkit/lint/lint_instructions.py agent --format sarif --output lint.sarif --fail-on high
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: lint.sarif
+
+  redteam:
+    needs: lint
+    runs-on: ubuntu-latest
+    environment: agent-test   # protect the secret with an environment
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: akashtalole/The-Copilot-Studio-Expedition
+          path: .expedition
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replay attacks against the test agent
+        env:
+          DIRECTLINE_SECRET: ${{ secrets.DIRECTLINE_SECRET }}
+        run: >
+          python .expedition/toolkit/redteam/redteam.py tests/redteam
+          --profile tests/redteam/profile.json
+          --junit redteam.xml --json redteam.json --markdown "$GITHUB_STEP_SUMMARY"
+          --fail-on high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redteam-results
+          path: |
+            redteam.xml
+            redteam.json

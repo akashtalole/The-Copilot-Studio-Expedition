@@ -34,6 +34,21 @@ Rule 102 also decodes base64 runs in tool outputs and scans them for injection m
 
 Rules live in [`src/policy.py`](src/policy.py) and have no Azure dependencies.
 
+### Policy-as-code and safe rollout
+
+Put settings in a JSON document instead of individual app settings, with **per-agent overrides**
+keyed by Copilot Studio agent ID. See [`policies/expedition-policy.json`](policies/expedition-policy.json).
+Load it with `POLICY_PATH` (file) or `POLICY_JSON` (inline, used by the Bicep `policyJson` parameter).
+Unknown settings are rejected, so a typo can't silently weaken a rule.
+
+| Setting | Effect |
+|---|---|
+| `ENFORCEMENT_MODE=monitor` | Every rule logs `wouldBlock: true` but allows the call. Use it for a week before enforcing. |
+| `MONITOR_RULES=105,108` | Only these rules are log-only; the rest enforce. |
+
+If the policy is invalid, `/validate` returns `isSuccessful: false` and `/analyze-tool-execution`
+returns an error, so the **error behaviour** you set in Power Platform applies. Set it to *Block the query*.
+
 ### Pin your tools (rule 109)
 
 Every `ToolDecision` log line includes `toolHash`. Build a manifest from captured requests or the

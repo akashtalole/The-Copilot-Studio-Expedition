@@ -1,0 +1,24 @@
+{
+  "description": "Policy-as-code for the Copilot Studio Expedition lab. Load with POLICY_PATH or POLICY_JSON. Agent keys are Copilot Studio agent IDs (conversationMetadata.agent.id).",
+  "default": {
+    "allowed_email_domains": ["summitline.example"],
+    "allowed_url_domains": ["summitline.example", "aka.ms", "microsoft.com"],
+    "max_side_effects_per_conversation": 10,
+    "rate_window_seconds": 600,
+    "enforcement_mode": "enforce",
+    "monitor_rules": [105]
+  },
+  "agents": {
+    "trailhead": {
+      "trigger_write_allowlist": ["create ticket"]
+    },
+    "payroll-agent": {
+      "max_side_effects_per_conversation": 2,
+      "delegated_write_allowlist": [],
+      "blocked_tools": ["update payroll record"]
+    },
+    "pilot-agent": {
+      "enforcement_mode": "monitor"
+    }
+  }
+}

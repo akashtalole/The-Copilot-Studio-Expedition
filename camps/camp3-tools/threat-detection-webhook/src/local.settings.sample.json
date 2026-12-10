@@ -12,6 +12,9 @@
     "TOOL_MANIFEST_JSON": "",
     "STRICT_TOOL_MANIFEST": "false",
     "DELEGATED_WRITE_ALLOWLIST": "",
-    "TRIGGER_WRITE_ALLOWLIST": ""
+    "TRIGGER_WRITE_ALLOWLIST": "",
+    "ENFORCEMENT_MODE": "enforce",
+    "MONITOR_RULES": "",
+    "POLICY_PATH": "../policies/expedition-policy.json"
   }
 }

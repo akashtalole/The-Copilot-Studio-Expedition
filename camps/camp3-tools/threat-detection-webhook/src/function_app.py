@@ -15,7 +15,7 @@ import time
 
 import azure.functions as func
 
-from policy import PolicyConfig, RequestValidationError, evaluate, tool_fingerprint
+from policy import PolicyConfig, RequestValidationError, decide, tool_fingerprint
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)  # Auth is enforced by Entra ID (Easy Auth)
 log = logging.getLogger("threat-detection")
@@ -61,6 +61,10 @@ def validate(req: func.HttpRequest) -> func.HttpResponse:
     cid = req.headers.get("x-ms-correlation-id")
     if not _authorized(req):
         return _error(2003, "Caller is not authorized.", 401, cid)
+    try:
+        PolicyConfig.from_env()  # fail setup loudly if the policy document is invalid
+    except (ValueError, OSError) as exc:
+        return _json({"isSuccessful": False, "status": f"Invalid policy: {exc}"}, correlation_id=cid)
     return _json({"isSuccessful": True, "status": "OK"}, correlation_id=cid)
 
 
@@ -77,15 +81,23 @@ def analyze_tool_execution(req: func.HttpRequest) -> func.HttpResponse:
         return _error(4000, "Request body is not valid JSON.", 400, cid)
 
     try:
-        decision = evaluate(body, PolicyConfig.from_env())
+        decision = decide(body, PolicyConfig.from_env())
     except RequestValidationError as exc:
         return _error(4001, str(exc), 400, cid, missingField=exc.missing_field)
+    except (ValueError, OSError) as exc:
+        # A broken policy must not silently allow everything. Return an error so Copilot Studio applies the
+        # error behaviour configured in Power Platform admin center (set it to "Block the query").
+        log.error("Invalid policy: %s", exc)
+        return _error(5001, "Threat detection policy is invalid.", 500, cid)
 
     meta = body.get("conversationMetadata", {})
     # Structured log line: lands in Application Insights traces for Camp 5 hunting queries.
     log.info(json.dumps({
         "event": "ToolDecision",
         "blocked": decision.block,
+        # In monitor mode a rule can fire without blocking: wouldBlock + reasonCode show what enforce mode would do.
+        "wouldBlock": decision.block or decision.monitored,
+        "monitored": decision.monitored,
         "reasonCode": decision.reason_code,
         "tool": body.get("toolDefinition", {}).get("name"),
         # Fingerprint of the tool definition: lets you build an approved manifest from logs (rule 109).

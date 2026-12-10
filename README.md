@@ -25,6 +25,10 @@ At each one you exploit a class of agentic risk and fix it with Microsoft-native
 injection, MCP rug pulls, multi-turn crescendo jailbreaks, response-channel exfiltration, delegation
 chains, denial of wallet, and shadow agents. Each comes with runnable material in `camps/advanced/`.
 
+The **Toolkit** turns the lessons into CI gates: a red-team runner that replays the attack test sets
+against a published agent over Direct Line, an instructions linter with SARIF output, policy-as-code
+with monitor mode for the threat-detection webhook, and an interactive risk scorecard.
+
 The site also includes a **Field Guide** with one page per OWASP ASI risk (Copilot Studio specifics,
 Microsoft controls, review checklist), a printable **minimum safe baseline**, and a framework crosswalk.
 
@@ -37,8 +41,10 @@ camps/                Lab materials: instructions, poisoned docs, attack test se
                       server and pin checker, test sets, KQL
   camp3-tools/threat-detection-webhook/
                       Azure Functions (Python) implementation of the Copilot Studio
-                      external threat detection API, with tests and azd/Bicep infra
-.github/workflows/    Pages deployment and webhook CI
+                      external threat detection API, with tests, azd/Bicep infra
+                      and a JSON policy file (policy-as-code, monitor mode)
+toolkit/              Red-team runner, instructions linter, CI gate example, tests
+.github/workflows/    Pages deployment, webhook, advanced and toolkit CI
 ```
 
 ## Run the site locally

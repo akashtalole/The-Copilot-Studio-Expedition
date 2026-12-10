@@ -18,7 +18,7 @@ import re
 import threading
 import time
 from collections import defaultdict, deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields, replace
 from typing import Any, Iterable
 
 # Reason codes are partner-defined. Keep them stable: they show up in logs and dashboards.
@@ -95,9 +95,52 @@ class PolicyConfig:
     # Rules 110 / 111: side-effecting tools allowed when called by a parent agent / an autonomous trigger.
     delegated_write_allowlist: set[str] = field(default_factory=set)
     trigger_write_allowlist: set[str] = field(default_factory=set)
+    # Rollout controls: "enforce" blocks; "monitor" logs what would have been blocked and allows it.
+    enforcement_mode: str = "enforce"
+    monitor_rules: set[int] = field(default_factory=set)  # rules that only log, even in enforce mode
+    # Policy-as-code: per-agent overrides, {agent id: {field: value}} (see policies/*.json).
+    agent_overrides: dict[str, dict[str, Any]] = field(default_factory=dict)
 
     @classmethod
     def from_env(cls) -> "PolicyConfig":
+        config = cls._from_env_vars()
+        document = load_policy_document()
+        if document is not None:
+            config = config.with_overrides(document.get("default") or {})
+            config = replace(config, agent_overrides={str(k): v for k, v in (document.get("agents") or {}).items()})
+        return config
+
+    def with_overrides(self, overrides: dict[str, Any]) -> "PolicyConfig":
+        """Return a copy with the given fields replaced. Unknown fields raise, so typos don't fail open."""
+        known = {f.name: f for f in fields(self)}
+        changes: dict[str, Any] = {}
+        for name, value in overrides.items():
+            if name not in known or name == "agent_overrides":
+                raise ValueError(f"Unknown policy setting: {name}")
+            current = getattr(self, name)
+            if isinstance(current, set):
+                items = {int(v) for v in value} if name == "monitor_rules" else {str(v).lower() for v in value}
+                changes[name] = items
+            elif name == "tool_manifest":
+                changes[name] = {str(k).lower(): str(v) for k, v in value.items()}
+            elif isinstance(current, bool):
+                changes[name] = bool(value)
+            elif isinstance(current, int):
+                changes[name] = int(value)
+            else:
+                changes[name] = value
+        result = replace(self, **changes)
+        if result.enforcement_mode not in ("enforce", "monitor"):
+            raise ValueError(f"enforcement_mode must be 'enforce' or 'monitor', not {result.enforcement_mode!r}")
+        return result
+
+    def for_agent(self, agent_id: str | None) -> "PolicyConfig":
+        """Apply the overrides for one agent, if the policy defines any."""
+        overrides = self.agent_overrides.get(str(agent_id)) if agent_id else None
+        return self.with_overrides(overrides) if overrides else self
+
+    @classmethod
+    def _from_env_vars(cls) -> "PolicyConfig":
         return cls(
             allowed_email_domains=_csv_env("ALLOWED_EMAIL_DOMAINS", "summitline.example"),
             allowed_url_domains=_csv_env("ALLOWED_URL_DOMAINS", "summitline.example,aka.ms,microsoft.com"),
@@ -108,7 +151,28 @@ class PolicyConfig:
             strict_tool_manifest=os.getenv("STRICT_TOOL_MANIFEST", "false").lower() == "true",
             delegated_write_allowlist=_csv_env("DELEGATED_WRITE_ALLOWLIST", ""),
             trigger_write_allowlist=_csv_env("TRIGGER_WRITE_ALLOWLIST", ""),
+            enforcement_mode=os.getenv("ENFORCEMENT_MODE", "enforce").strip().lower() or "enforce",
+            monitor_rules={int(v) for v in _csv_env("MONITOR_RULES", "")},
         )
+
+
+def load_policy_document() -> dict[str, Any] | None:
+    """Read a policy-as-code document from POLICY_JSON or POLICY_PATH.
+
+    Shape: {"default": {setting: value}, "agents": {"<agent id>": {setting: value}}}.
+    Environment variables give the base values; "default" overrides them; "agents" override per agent.
+    """
+    raw = os.getenv("POLICY_JSON")
+    path = os.getenv("POLICY_PATH")
+    if not raw and path:
+        with open(path, encoding="utf-8") as fh:
+            raw = fh.read()
+    if not raw:
+        return None
+    document = json.loads(raw)
+    if not isinstance(document, dict) or not set(document) <= {"$schema", "description", "default", "agents"}:
+        raise ValueError("Policy document must be an object with 'default' and/or 'agents'")
+    return document
 
 
 def tool_fingerprint(tool: dict[str, Any]) -> str:
@@ -176,6 +240,7 @@ class Decision:
     reason_code: int | None = None
     reason: str | None = None
     diagnostics: dict[str, Any] | None = None
+    monitored: bool = False  # a block that was downgraded to "allow + log" by monitor mode
 
     def to_response(self) -> dict[str, Any]:
         if not self.block:
@@ -384,3 +449,22 @@ def evaluate(
             limiter.record(key, now)
 
     return Decision(False)
+
+
+def decide(
+    body: dict[str, Any],
+    config: PolicyConfig | None = None,
+    limiter: ConversationRateLimiter | None = None,
+    now: float | None = None,
+) -> Decision:
+    """Resolve the agent's policy, evaluate, then apply the enforcement mode.
+
+    Use this from the HTTP layer. evaluate() stays a pure rule engine for tests and tools.
+    """
+    config = config or PolicyConfig.from_env()
+    agent_id = ((body.get("conversationMetadata") or {}).get("agent") or {}).get("id") if isinstance(body, dict) else None
+    config = config.for_agent(agent_id)
+    decision = evaluate(body, config, limiter, now)
+    if decision.block and (config.enforcement_mode == "monitor" or decision.reason_code in config.monitor_rules):
+        return replace(decision, block=False, monitored=True)
+    return decision

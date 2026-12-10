@@ -159,6 +159,17 @@ built, then adds the next layer.
 
 [Explore Advanced Expeditions :material-arrow-right:](advanced/index.md){ .md-button }
 
+## Keep it fixed: the Toolkit
+
+Fixes drift. The [Toolkit](toolkit/index.md) runs the expedition's checks on every change:
+
+- **[Red-team runner](toolkit/redteam.md)** replays every attack test set against a published agent and fails the build on a leak.
+- **[Instructions linter](toolkit/lint.md)** flags backdoors, secrets and missing trust boundaries, with SARIF for code scanning.
+- **[Policy-as-code](toolkit/policy-as-code.md)** gives each agent its own webhook limits, with monitor mode for safe rollout.
+- **[Risk scorecard](toolkit/risk-scorecard.md)** shows your residual risk per OWASP risk in two minutes.
+
+[Open the Toolkit :material-arrow-right:](toolkit/index.md){ .md-button }
+
 ## OWASP Agentic Top 10 coverage
 
 | ID | Risk | Where you climb it | Coverage |
