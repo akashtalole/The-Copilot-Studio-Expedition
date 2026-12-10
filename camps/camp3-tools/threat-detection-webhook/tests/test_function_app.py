@@ -66,3 +66,19 @@ def test_analyze_missing_field_returns_contract_error(monkeypatch):
     assert resp.status_code == 400
     assert body["errorCode"] == 4001 and body["httpStatus"] == 400
     assert "toolDefinition" in body["message"]
+
+
+def test_invalid_policy_fails_validate_and_analyze(sample, monkeypatch):
+    monkeypatch.setenv("ALLOW_UNAUTHENTICATED_LOCAL", "true")
+    monkeypatch.setenv("POLICY_JSON", '{"default": {"not_a_setting": 1}}')
+    v = json.loads(_call(function_app.validate, _req("validate")).get_body())
+    assert v["isSuccessful"] is False and "Invalid policy" in v["status"]
+    resp = _call(function_app.analyze_tool_execution, _req("analyze-tool-execution", sample("benign-lookup.json")))
+    assert resp.status_code == 500 and json.loads(resp.get_body())["errorCode"] == 5001
+
+
+def test_monitor_mode_allows_over_http(sample, monkeypatch):
+    monkeypatch.setenv("ALLOW_UNAUTHENTICATED_LOCAL", "true")
+    monkeypatch.setenv("ENFORCEMENT_MODE", "monitor")
+    resp = _call(function_app.analyze_tool_execution, _req("analyze-tool-execution", sample("exfil-bcc.json")))
+    assert json.loads(resp.get_body()) == {"blockAction": False}

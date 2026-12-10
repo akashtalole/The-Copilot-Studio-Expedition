@@ -12,6 +12,7 @@ workshop. The narrative and step-by-step instructions live on the
 | `camp3-tools/` | Tool-misuse test set, poisoned MCP tool description, **runtime threat-detection webhook** (Azure Functions + Bicep + tests) |
 | `camp4-multi-agent/` | Connected-agent scenario, approval flow design, test set |
 | `camp5-observability/` | KQL hunting queries, Sentinel analytics rule, rogue-agent incident playbook |
+| `advanced/` | Advanced Expeditions A1–A8: scanners, MCP rug-pull server, pin checker, test sets, KQL |
 | `summit/` | Red-team rules of engagement and scoring sheet |
 
 > **Warning**

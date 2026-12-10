@@ -81,6 +81,9 @@ markdown_extensions:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/scorecard.js
+
 extra:
   social:
     - icon: fontawesome/brands/github
@@ -102,6 +105,22 @@ nav:
       - Camp 4 - Crevasse of Many Agents: camps/camp4-multi-agent.md
       - Camp 5 - Observation Peak: camps/camp5-observability.md
       - The Summit - Red vs Blue: camps/summit.md
+  - Advanced Expeditions:
+      - advanced/index.md
+      - A1 Zero-Click Inbox: advanced/a1-zero-click-inbox.md
+      - A2 Invisible Ink: advanced/a2-invisible-ink.md
+      - A3 The Rug Pull: advanced/a3-rug-pull.md
+      - A4 Crescendo: advanced/a4-crescendo.md
+      - A5 Breadcrumbs: advanced/a5-breadcrumbs.md
+      - A6 Delegation Chain: advanced/a6-delegation-chain.md
+      - A7 Denial of Wallet: advanced/a7-denial-of-wallet.md
+      - A8 Shadow Agent: advanced/a8-shadow-agent.md
+  - Toolkit:
+      - toolkit/index.md
+      - Red-team runner: toolkit/redteam.md
+      - Instructions linter: toolkit/lint.md
+      - Policy-as-code: toolkit/policy-as-code.md
+      - Risk scorecard: toolkit/risk-scorecard.md
   - Field Guide (OWASP ASI):
       - field-guide/index.md
       - ASI01 Agent Goal Hijack: field-guide/asi01-goal-hijack.md

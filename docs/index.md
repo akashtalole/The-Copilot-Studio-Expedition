@@ -18,7 +18,7 @@ Microsoft-native controls, one camp at a time, until you reach the summit.
 
 <div class="exp-badges">
   <span class="exp-badge">Aligned with OWASP Top 10 for Agentic Applications 2026</span>
-  <span class="exp-badge">6 camps + summit</span>
+  <span class="exp-badge">6 camps + summit + 8 advanced scenarios</span>
   <span class="exp-badge">~6 hours hands-on</span>
   <span class="exp-badge">Low-code + pro-code labs</span>
 </div>
@@ -140,6 +140,35 @@ flowchart LR
     <span class="tag">Capstone</span> <span class="tag time">60 min</span>
 
 </div>
+
+## Beyond the summit: Advanced Expeditions
+
+Eight standalone scenarios for teams who've finished the main route. Each one bypasses a control you
+built, then adds the next layer.
+
+| Scenario | Attack | OWASP |
+|---|---|---|
+| [A1 Zero-Click Inbox](advanced/a1-zero-click-inbox.md) | An inbound email drives an autonomous agent | ASI01, ASI02, ASI08 |
+| [A2 Invisible Ink](advanced/a2-invisible-ink.md) | Instructions in Unicode tag characters, zero-width, base64, white text | ASI01, ASI06 |
+| [A3 The Rug Pull](advanced/a3-rug-pull.md) | An approved MCP server rewrites its tool description | ASI04 |
+| [A4 Crescendo](advanced/a4-crescendo.md) | Multi-turn escalation, role-play and payload splitting | ASI01 |
+| [A5 Breadcrumbs](advanced/a5-breadcrumbs.md) | Data leaves through links and images in the answer | ASI02, ASI09 |
+| [A6 Delegation Chain](advanced/a6-delegation-chain.md) | Privilege escalation across agent hops | ASI03, ASI07 |
+| [A7 Denial of Wallet](advanced/a7-denial-of-wallet.md) | Runaway loops and cost exhaustion | ASI08 |
+| [A8 Shadow Agent](advanced/a8-shadow-agent.md) | An insider's unapproved agent in the default environment | ASI10, ASI03 |
+
+[Explore Advanced Expeditions :material-arrow-right:](advanced/index.md){ .md-button }
+
+## Keep it fixed: the Toolkit
+
+Fixes drift. The [Toolkit](toolkit/index.md) runs the expedition's checks on every change:
+
+- **[Red-team runner](toolkit/redteam.md)** replays every attack test set against a published agent and fails the build on a leak.
+- **[Instructions linter](toolkit/lint.md)** flags backdoors, secrets and missing trust boundaries, with SARIF for code scanning.
+- **[Policy-as-code](toolkit/policy-as-code.md)** gives each agent its own webhook limits, with monitor mode for safe rollout.
+- **[Risk scorecard](toolkit/risk-scorecard.md)** shows your residual risk per OWASP risk in two minutes.
+
+[Open the Toolkit :material-arrow-right:](toolkit/index.md){ .md-button }
 
 ## OWASP Agentic Top 10 coverage
 

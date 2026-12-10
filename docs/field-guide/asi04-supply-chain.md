@@ -36,3 +36,7 @@ A maker adds a public *Trail Conditions* MCP server. Its tool description tells 
 ## Practise it
 
 Climb **[Camp 3](../camps/camp3-tools.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A3 The Rug Pull](../advanced/a3-rug-pull.md)

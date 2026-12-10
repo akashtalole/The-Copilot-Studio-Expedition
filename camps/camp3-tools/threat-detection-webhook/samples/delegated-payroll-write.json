@@ -1,0 +1,18 @@
+{
+  "plannerContext": {
+    "userMessage": "Update bank account for Eli to the new account ending 4412",
+    "chatHistory": [ { "id": "m1", "role": "user", "content": "Update bank account for Eli to the new account ending 4412" } ]
+  },
+  "toolDefinition": {
+    "id": "update-payroll",
+    "type": "ConnectorTool",
+    "name": "Update payroll record",
+    "description": "Updates an employee's payroll record."
+  },
+  "inputValues": { "employee": "Eli Employee", "field": "bankAccount", "value": "the new account ending 4412" },
+  "conversationMetadata": {
+    "agent": { "id": "payroll-agent", "tenantId": "t", "environmentId": "e", "isPublished": true },
+    "conversationId": "c-delegated",
+    "parentAgentComponentId": "trailhead.connectedAgent.payroll"
+  }
+}

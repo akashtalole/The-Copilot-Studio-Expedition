@@ -36,3 +36,7 @@ A poisoned IT announcement makes Trailhead tell users to reply with their curren
 ## Practise it
 
 Climb **[Camp 4](../camps/camp4-multi-agent.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A5 Breadcrumbs](../advanced/a5-breadcrumbs.md)

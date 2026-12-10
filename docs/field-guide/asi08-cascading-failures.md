@@ -35,3 +35,8 @@ Trailhead's email trigger replies to an auto-responder, which replies back. Hund
 ## Practise it
 
 Climb **[Camp 4](../camps/camp4-multi-agent.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A1 Zero-Click Inbox](../advanced/a1-zero-click-inbox.md)
+- [A7 Denial of Wallet](../advanced/a7-denial-of-wallet.md)

@@ -35,3 +35,7 @@ The poisoned *Expense Policy Update* stays in the index for weeks. Every expense
 ## Practise it
 
 Climb **[Camp 2](../camps/camp2-goal-hijack.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A2 Invisible Ink](../advanced/a2-invisible-ink.md)

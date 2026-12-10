@@ -1,0 +1,16 @@
+// ASI10: Copilot Studio agents people are talking to that are NOT in the approved inventory.
+// Prerequisite: a Microsoft Sentinel watchlist named "ApprovedAgents" built from
+// approved-agents-watchlist.csv (SearchKey = AgentAppId).
+// Copilot Studio agents appear in Copilot audit records with AppIdentity "Copilot.Studio.<appId>".
+let approved = _GetWatchlist('ApprovedAgents') | project AgentAppId = tostring(SearchKey);
+CopilotActivity
+| where TimeGenerated >= ago(14d)
+| where RecordType == "CopilotInteraction"
+| where AppIdentity startswith "Copilot.Studio."
+| extend AgentAppId = tostring(split(AppIdentity, ".")[2])
+| where AgentAppId !in (approved)
+| summarize Users = dcount(ActorUserId), Interactions = count(),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated),
+            Names = make_set(AgentName, 5)
+    by AgentAppId
+| order by Users desc

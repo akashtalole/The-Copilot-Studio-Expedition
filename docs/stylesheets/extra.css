@@ -93,3 +93,20 @@
 }
 
 .closing-quote { text-align: center; font-style: italic; opacity: .8; margin: 2.5rem 0 1rem; }
+
+/* ---------- Risk scorecard ---------- */
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+.sc-group { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .5rem; padding: .5rem 1rem 1rem; }
+.sc-group legend { font-weight: 700; padding: 0 .3rem; }
+.sc-item { display: flex; gap: .6rem; align-items: flex-start; padding: .3rem 0; cursor: pointer; }
+.sc-item input { margin-top: .25rem; accent-color: var(--md-primary-fg-color); }
+.md-typeset .sc-table { display: table; width: 100%; }
+.sc-bar { width: 6rem; height: .5rem; border-radius: .25rem; background: var(--md-default-fg-color--lightest); overflow: hidden; }
+.sc-bar span { display: block; height: 100%; background: #22c55e; }
+.sc-level { padding: .1rem .5rem; border-radius: .3rem; font-weight: 600; font-size: .75rem; }
+.sc-none { background: var(--md-default-fg-color--lightest); }
+.sc-low { background: rgba(34,197,94,.18); }
+.sc-medium { background: rgba(234,179,8,.25); }
+.sc-high { background: rgba(249,115,22,.28); }
+.sc-critical { background: rgba(239,68,68,.3); }
+.sc-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

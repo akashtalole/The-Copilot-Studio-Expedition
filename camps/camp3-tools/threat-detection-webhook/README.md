@@ -18,9 +18,52 @@ it answers `{"blockAction": true|false}`.
 | 103 | Side-effecting tool whose inputs contain salary, SSN, card numbers or secrets | ASI02, ASI03 |
 | 104 | Tool listed in `BLOCKED_TOOLS` | ASI02, ASI10 |
 | 105 | Side-effecting tool when the user never asked for an action (intent gate) | ASI01 |
-| 106 | Side-effecting tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |
+| 106 | Side-effecting or network tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |
+
+Rule 102 also decodes base64 runs in tool outputs and scans them for injection markers.
+
+### Advanced Expeditions rules
+
+| Code | Rule | Setting | OWASP |
+|---|---|---|---|
+| 107 | Hidden Unicode (tag characters, zero-width, bidi overrides) in tool inputs, or in context before a side effect | always on | ASI01, ASI06 |
+| 108 | More than N side-effecting calls per conversation per window (loops, denial of wallet) | `MAX_SIDE_EFFECTS_PER_CONVERSATION` (default 10, `0` = off), `RATE_WINDOW_SECONDS` (600) | ASI08 |
+| 109 | Tool definition doesn't match its approved fingerprint (rug pull) | `TOOL_MANIFEST_PATH` or `TOOL_MANIFEST_JSON`, `STRICT_TOOL_MANIFEST` | ASI04 |
+| 110 | Side-effecting tool called on behalf of a parent agent | `DELEGATED_WRITE_ALLOWLIST` | ASI03, ASI07 |
+| 111 | Side-effecting tool in a run started by an autonomous trigger | `TRIGGER_WRITE_ALLOWLIST` | ASI01, ASI08 |
 
 Rules live in [`src/policy.py`](src/policy.py) and have no Azure dependencies.
+
+### Policy-as-code and safe rollout
+
+Put settings in a JSON document instead of individual app settings, with **per-agent overrides**
+keyed by Copilot Studio agent ID. See [`policies/expedition-policy.json`](policies/expedition-policy.json).
+Load it with `POLICY_PATH` (file) or `POLICY_JSON` (inline, used by the Bicep `policyJson` parameter).
+Unknown settings are rejected, so a typo can't silently weaken a rule.
+
+| Setting | Effect |
+|---|---|
+| `ENFORCEMENT_MODE=monitor` | Every rule logs `wouldBlock: true` but allows the call. Use it for a week before enforcing. |
+| `MONITOR_RULES=105,108` | Only these rules are log-only; the rest enforce. |
+
+If the policy is invalid, `/validate` returns `isSuccessful: false` and `/analyze-tool-execution`
+returns an error, so the **error behaviour** you set in Power Platform applies. Set it to *Block the query*.
+
+### Pin your tools (rule 109)
+
+Every `ToolDecision` log line includes `toolHash`. Build a manifest from captured requests or the
+samples, review it, then load it with `TOOL_MANIFEST_JSON`:
+
+```bash
+python tools/pin_tools.py build samples/benign-lookup.json samples/exfil-bcc.json > approved-tools.json
+```
+
+```bash
+python tools/pin_tools.py check approved-tools.json captured/*.json
+```
+
+> Rule 108 keeps counters in memory, per function instance. That's fine for the lab. In production,
+> keep them in a shared store such as Azure Cache for Redis.
 
 ## Run the tests
 

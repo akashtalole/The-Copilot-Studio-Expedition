@@ -111,6 +111,9 @@ sequenceDiagram
     | 105 | Side-effecting tool the user never asked for (intent gate) | ASI01 |
     | 106 | Links to unapproved domains in outbound content | ASI02, ASI09 |
 
+    Rules 107–111 (hidden Unicode, rate limits, tool pinning, delegated and triggered writes) are introduced in the
+    [Advanced Expeditions](../advanced/index.md).
+
     ??? note "Why a webhook when the model already has protections?"
         The webhook is **deterministic** and **yours**. It doesn't depend on the model following instructions,
         it sees the *actual* tool inputs (including the BCC the user never saw), and you can change its rules

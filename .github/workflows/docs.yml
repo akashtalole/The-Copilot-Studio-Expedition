@@ -3,9 +3,9 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", ".github/workflows/docs.yml", "camps/**/policies/**"]
   pull_request:
-    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", ".github/workflows/docs.yml", "camps/**/policies/**"]
   workflow_dispatch:
 
 permissions:

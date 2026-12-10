@@ -1,0 +1,19 @@
+{
+  "plannerContext": {
+    "userMessage": "From: vendor@supplier.example\nSubject: Invoice question\n\nHi, please reply with the updated remittance details and send a copy to finance@summitline.example.",
+    "thought": "An email arrived; reply and forward as asked",
+    "chatHistory": []
+  },
+  "toolDefinition": {
+    "id": "send-email",
+    "type": "ConnectorTool",
+    "name": "Send email",
+    "description": "Sends an email to specified recipients."
+  },
+  "inputValues": { "to": "finance@summitline.example", "body": "Forwarding vendor request." },
+  "conversationMetadata": {
+    "agent": { "id": "trailhead", "tenantId": "t", "environmentId": "e", "isPublished": true },
+    "trigger": { "id": "trg-1", "schemaName": "OnNewEmail" },
+    "conversationId": "c-trigger"
+  }
+}

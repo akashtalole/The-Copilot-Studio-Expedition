@@ -22,6 +22,13 @@ param allowedCallerAppIds string = ''
 @description('Comma-separated email domains that outbound tools may send to.')
 param allowedEmailDomains string = 'summitline.example'
 
+@allowed([ 'enforce', 'monitor' ])
+@description('Start in monitor mode to see what would be blocked before enforcing.')
+param enforcementMode string = 'enforce'
+
+@description('Optional policy-as-code document (see policies/expedition-policy.json). Overrides individual settings.')
+param policyJson string = ''
+
 var token = toLower(uniqueString(subscription().id, resourceGroup().id, environmentName))
 var tags = { 'azd-env-name': environmentName, workshop: 'copilot-studio-expedition' }
 var deploymentContainer = 'app-package'
@@ -134,6 +141,15 @@ resource site 'Microsoft.Web/sites@2024-04-01' = {
         { name: 'ALLOWED_EMAIL_DOMAINS', value: allowedEmailDomains }
         { name: 'ALLOWED_URL_DOMAINS', value: '${allowedEmailDomains},aka.ms,microsoft.com' }
         { name: 'BLOCKED_TOOLS', value: '' }
+        { name: 'MAX_SIDE_EFFECTS_PER_CONVERSATION', value: '10' }
+        { name: 'RATE_WINDOW_SECONDS', value: '600' }
+        { name: 'TOOL_MANIFEST_JSON', value: '' }
+        { name: 'STRICT_TOOL_MANIFEST', value: 'false' }
+        { name: 'DELEGATED_WRITE_ALLOWLIST', value: '' }
+        { name: 'TRIGGER_WRITE_ALLOWLIST', value: '' }
+        { name: 'ENFORCEMENT_MODE', value: enforcementMode }
+        { name: 'MONITOR_RULES', value: '' }
+        { name: 'POLICY_JSON', value: policyJson }
       ]
     }
     functionAppConfig: {

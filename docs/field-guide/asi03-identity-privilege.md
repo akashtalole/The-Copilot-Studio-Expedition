@@ -38,3 +38,8 @@ Trailhead's *Get salary band* tool uses Maya's SharePoint connection. An anonymo
 ## Practise it
 
 Climb **[Camp 1](../camps/camp1-identity.md)**, where you exploit and then fix this risk on the Trailhead lab agent.
+
+**Advanced scenarios:**
+
+- [A6 Delegation Chain](../advanced/a6-delegation-chain.md)
+- [A8 Shadow Agent](../advanced/a8-shadow-agent.md)
