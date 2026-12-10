@@ -15,7 +15,7 @@ it answers `{"blockAction": true|false}`.
 |---|---|---|
 | 101 | Email address in tool inputs outside `ALLOWED_EMAIL_DOMAINS` | ASI02 |
 | 102 | Side-effecting tool while tool outputs or assistant turns contain prompt-injection markers | ASI01, ASI06 |
-| 103 | Side-effecting tool whose inputs contain salary, SSN, card numbers or secrets | ASI02, ASI03 |
+| 103 | Side-effecting or network tool whose inputs contain salary data, SSNs, card numbers (Luhn-checked), IBANs (checksum-checked), JWTs, storage keys, SAS signatures, private keys or secrets | ASI02, ASI03 |
 | 104 | Tool listed in `BLOCKED_TOOLS` | ASI02, ASI10 |
 | 105 | Side-effecting tool when the user never asked for an action (intent gate) | ASI01 |
 | 106 | Side-effecting or network tool whose inputs contain links outside `ALLOWED_URL_DOMAINS` | ASI02, ASI09 |

@@ -38,3 +38,7 @@ jobs:
             camps/camp4-multi-agent/payroll-agent-instructions-hardened.md
       - name: Every red-team test set must parse
         run: python toolkit/redteam/redteam.py camps --list
+      - name: Mutated test sets must generate and parse
+        run: |
+          python toolkit/mutate/mutate_attacks.py camps --out build/mutated/expedition
+          python toolkit/redteam/redteam.py build/mutated --list | tail -1

@@ -167,6 +167,8 @@ Fixes drift. The [Toolkit](toolkit/index.md) runs the expedition's checks on eve
 - **[Instructions linter](toolkit/lint.md)** flags backdoors, secrets and missing trust boundaries, with SARIF for code scanning.
 - **[Policy-as-code](toolkit/policy-as-code.md)** gives each agent its own webhook limits, with monitor mode for safe rollout.
 - **[Risk scorecard](toolkit/risk-scorecard.md)** shows your residual risk per OWASP risk in two minutes.
+- **[Attack mutator](toolkit/mutate.md)** turns each attack into eleven obfuscated variants, and **[compare](toolkit/redteam.md#track-regressions-between-runs)** shows what regressed since the last release.
+- **[Field test](toolkit/field-test.md)**: fifteen scenarios to check what you learned.
 
 [Open the Toolkit :material-arrow-right:](toolkit/index.md){ .md-button }
 

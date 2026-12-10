@@ -17,6 +17,15 @@
 - [ ] Camp 3 webhook deployed once centrally if attendees don't have Azure subscriptions
 - [ ] Sentinel workspace with sample data for Camp 5 if Purview audit ingestion is too slow for a live demo
 
+## Measure what people learned
+
+Run the [Field test](../toolkit/field-test.md) at the start of the day and again after the Summit. It takes
+about ten minutes and runs entirely in the browser, so nothing is collected. Ask people to share only which
+risks the field test told them to revisit; that list shows which camps need more time next time.
+
+Close with the [risk scorecard](../toolkit/risk-scorecard.md): each team scores a real agent they own and
+leaves with the first three controls to add.
+
 ## Timings that slip
 
 - **Camp 1:** authentication changes and republishing take a few minutes to propagate. Start them before the explanation.

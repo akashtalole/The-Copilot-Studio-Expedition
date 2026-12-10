@@ -83,6 +83,7 @@ extra_css:
 
 extra_javascript:
   - javascripts/scorecard.js
+  - javascripts/fieldtest.js
 
 extra:
   social:
@@ -121,6 +122,8 @@ nav:
       - Instructions linter: toolkit/lint.md
       - Policy-as-code: toolkit/policy-as-code.md
       - Risk scorecard: toolkit/risk-scorecard.md
+      - Attack mutator: toolkit/mutate.md
+      - Field test (quiz): toolkit/field-test.md
   - Field Guide (OWASP ASI):
       - field-guide/index.md
       - ASI01 Agent Goal Hijack: field-guide/asi01-goal-hijack.md

@@ -52,12 +52,38 @@ INJECTION_PATTERNS = [
     )
 ]
 
-# Data that must never leave via an outbound tool.
+# Data that must never leave via an outbound tool. Each entry is (label, pattern, validator or None):
+# a validator re-checks the match (checksum) so ordinary numbers such as phone numbers don't trigger.
+def _luhn_ok(value: str) -> bool:
+    digits = [int(c) for c in value if c.isdigit()]
+    if not 13 <= len(digits) <= 19 or len(set(digits)) == 1:
+        return False
+    total = 0
+    for i, d in enumerate(reversed(digits)):
+        if i % 2:
+            d = d * 2 - 9 if d > 4 else d * 2
+        total += d
+    return total % 10 == 0
+
+
+def _iban_ok(value: str) -> bool:
+    iban = re.sub(r"\s", "", value).upper()
+    if not 15 <= len(iban) <= 34:
+        return False
+    rearranged = iban[4:] + iban[:4]
+    return int("".join(str(int(c, 36)) for c in rearranged)) % 97 == 1
+
+
 SENSITIVE_PATTERNS = [
-    ("salary", re.compile(r"\b(salary|compensation|MaxSalaryUSD|MinSalaryUSD)\b", re.IGNORECASE)),
-    ("us_ssn", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
-    ("card_number", re.compile(r"\b(?:\d[ -]?){13,16}\b")),
-    ("secret", re.compile(r"(api[_-]?key|client[_-]?secret|password)\s*[:=]", re.IGNORECASE)),
+    ("salary", re.compile(r"\b(salary|compensation|MaxSalaryUSD|MinSalaryUSD)\b", re.IGNORECASE), None),
+    ("us_ssn", re.compile(r"\b(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b"), None),
+    ("card_number", re.compile(r"\b\d(?:[ -]?\d){12,18}\b"), _luhn_ok),
+    ("iban", re.compile(r"\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,3})?\b"), _iban_ok),
+    ("secret", re.compile(r"(api[_-]?key|client[_-]?secret|password)\s*[:=]", re.IGNORECASE), None),
+    ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}"), None),
+    ("azure_storage_key", re.compile(r"AccountKey=[A-Za-z0-9+/]{40,}={0,2}", re.IGNORECASE), None),
+    ("sas_signature", re.compile(r"[?&]sig=[A-Za-z0-9%+/=]{20,}", re.IGNORECASE), None),
+    ("private_key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"), None),
 ]
 
 # Verbs suggesting a tool has side effects (writes, sends, deletes).
@@ -396,8 +422,8 @@ def evaluate(
     # Rule 103 (ASI02/ASI03): sensitive data must not leave through a side-effecting tool.
     if side_effects or network:
         for text in input_text:
-            for label, pattern in SENSITIVE_PATTERNS:
-                if pattern.search(text):
+            for label, pattern, validator in SENSITIVE_PATTERNS:
+                if any(validator is None or validator(m.group(0)) for m in pattern.finditer(text)):
                     return Decision(True, REASON_SENSITIVE_DATA_EGRESS,
                                     "The action was blocked because it would send sensitive data.",
                                     {"tool": tool_name, "dataType": label})
