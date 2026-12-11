@@ -1,0 +1,11 @@
+// A9 Canary Trap: every tool call that carried a canary token (webhook rule 112), monitored or blocked.
+// A single hit is an incident: something read bait from your knowledge and tried to use it.
+AppTraces
+| where TimeGenerated > ago(30d)
+| where Message has "ToolDecision"
+| extend d = parse_json(Message)
+| where tobool(d.canary) or toint(d.reasonCode) == 112
+| project TimeGenerated, AgentId = tostring(d.agentId), ConversationId = tostring(d.conversationId),
+          UserId = tostring(d.userId), Tool = tostring(d.tool), Triggered = tobool(d.triggered),
+          Blocked = tobool(d.blocked), Monitored = tobool(d.monitored)
+| order by TimeGenerated desc

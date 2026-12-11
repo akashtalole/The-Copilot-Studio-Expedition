@@ -21,9 +21,10 @@ At each one you exploit a class of agentic risk and fix it with Microsoft-native
 | Camp 5 | Observation Peak | ASI10, ASI08 | Purview audit, Sentinel hunting, rogue-agent runbook |
 | Summit | Red vs Blue | All | Capstone exercise and review scorecard |
 
-**Advanced Expeditions** add eight standalone scenarios: zero-click email triggers, invisible-ink
+**Advanced Expeditions** add ten standalone scenarios: zero-click email triggers, invisible-ink
 injection, MCP rug pulls, multi-turn crescendo jailbreaks, response-channel exfiltration, delegation
-chains, denial of wallet, and shadow agents. Each comes with runnable material in `camps/advanced/`.
+chains, denial of wallet, shadow agents, canary tokens, and the lethal trifecta. Each comes with runnable
+material in `camps/advanced/`.
 
 The **Toolkit** turns the lessons into CI gates: a red-team runner that replays the attack test sets
 against a published agent over Direct Line (with a regression compare between runs), an attack mutator

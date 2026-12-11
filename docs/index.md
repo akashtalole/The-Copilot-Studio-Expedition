@@ -143,7 +143,7 @@ flowchart LR
 
 ## Beyond the summit: Advanced Expeditions
 
-Eight standalone scenarios for teams who've finished the main route. Each one bypasses a control you
+Ten standalone scenarios for teams who've finished the main route. Each one bypasses a control you
 built, then adds the next layer.
 
 | Scenario | Attack | OWASP |
@@ -156,6 +156,8 @@ built, then adds the next layer.
 | [A6 Delegation Chain](advanced/a6-delegation-chain.md) | Privilege escalation across agent hops | ASI03, ASI07 |
 | [A7 Denial of Wallet](advanced/a7-denial-of-wallet.md) | Runaway loops and cost exhaustion | ASI08 |
 | [A8 Shadow Agent](advanced/a8-shadow-agent.md) | An insider's unapproved agent in the default environment | ASI10, ASI03 |
+| [A9 Canary Trap](advanced/a9-canary-trap.md) | Honeytokens in knowledge catch attacks you haven't tested for | ASI06, ASI02 |
+| [A10 Lethal Trifecta](advanced/a10-lethal-trifecta.md) | Private data, untrusted input and a way out in one agent | ASI01, ASI02, ASI07 |
 
 [Explore Advanced Expeditions :material-arrow-right:](advanced/index.md){ .md-button }
 

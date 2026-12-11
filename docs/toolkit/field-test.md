@@ -13,6 +13,6 @@ anywhere.
     Use it as a warm-up before Base Camp and again after the Summit to see what changed. See the
     [facilitator guide](../resources/facilitator.md).
 
-<div id="field-test" data-base="../../">
+<div id="field-test-app" data-base="../../">
   <noscript>The field test needs JavaScript. The <a href="../../field-guide/">Field Guide</a> covers the same material.</noscript>
 </div>

@@ -23,6 +23,9 @@ Run the [Field test](../toolkit/field-test.md) at the start of the day and again
 about ten minutes and runs entirely in the browser, so nothing is collected. Ask people to share only which
 risks the field test told them to revisit; that list shows which camps need more time next time.
 
+After Camp 5, run the [Incident drill](../toolkit/incident-drill.md) on the projector and let the room vote
+on each decision.
+
 Close with the [risk scorecard](../toolkit/risk-scorecard.md): each team scores a real agent they own and
 leaves with the first three controls to add.
 

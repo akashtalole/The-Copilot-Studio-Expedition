@@ -128,7 +128,7 @@
   }
 
   function init() {
-    var root = document.getElementById("field-test");
+    var root = document.getElementById("field-test-app");
     if (root && !root.hasAttribute("data-ready")) { root.setAttribute("data-ready", "1"); root.innerHTML = ""; mount(root); }
   }
 

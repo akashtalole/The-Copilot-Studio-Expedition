@@ -9,7 +9,7 @@ Answer two quick checklists about one agent. The scorecard weighs what the agent
 the controls you have, for each OWASP agentic risk, and links the expedition page that closes the biggest
 gap. Your answers stay in this browser.
 
-<div id="risk-scorecard" data-base="../../">
+<div id="risk-scorecard-app" data-base="../../">
   <noscript>The scorecard needs JavaScript. The <a href="../../start/baseline/">minimum safe baseline</a> covers the same controls as a checklist.</noscript>
 </div>
 

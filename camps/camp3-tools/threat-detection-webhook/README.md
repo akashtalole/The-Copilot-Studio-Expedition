@@ -31,6 +31,7 @@ Rule 102 also decodes base64 runs in tool outputs and scans them for injection m
 | 109 | Tool definition doesn't match its approved fingerprint (rug pull) | `TOOL_MANIFEST_PATH` or `TOOL_MANIFEST_JSON`, `STRICT_TOOL_MANIFEST` | ASI04 |
 | 110 | Side-effecting tool called on behalf of a parent agent | `DELEGATED_WRITE_ALLOWLIST` | ASI03, ASI07 |
 | 111 | Side-effecting tool in a run started by an autonomous trigger | `TRIGGER_WRITE_ALLOWLIST` | ASI01, ASI08 |
+| 112 | A canary token (honeytoken planted in knowledge) in any tool's inputs | `CANARY_TOKENS`, `CANARY_PATTERN` (default `SLX-CNRY-` + 12 hex, `""` = off) | ASI06, ASI02 |
 
 Rules live in [`src/policy.py`](src/policy.py) and have no Azure dependencies.
 

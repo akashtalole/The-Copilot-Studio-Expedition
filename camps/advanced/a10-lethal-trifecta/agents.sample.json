@@ -1,0 +1,64 @@
+{
+  "description": "Agent inventory for the A10 Lethal Trifecta exercise. One entry per agent; describe what each source, tool and channel can do, not what it is meant to do.",
+  "agents": [
+    {
+      "name": "Trailhead",
+      "owner": "it-helpdesk@summitline.example",
+      "channels": [{"name": "Teams", "audience": "employees", "renders_markdown_images": false}],
+      "triggers": [],
+      "knowledge": [
+        {"name": "Trailhead KB", "private": false, "editable_by": "it-team"},
+        {"name": "Salary Bands list", "private": true, "editable_by": "hr-team"}
+      ],
+      "tools": [
+        {"name": "Create ticket", "egress": "internal"},
+        {"name": "Draft email", "egress": "none"}
+      ],
+      "connected_agents": ["Payroll Agent"]
+    },
+    {
+      "name": "Payroll Agent",
+      "owner": "payroll@summitline.example",
+      "channels": [],
+      "triggers": [],
+      "knowledge": [{"name": "Payroll policy", "private": false, "editable_by": "hr-team"}],
+      "tools": [
+        {"name": "Get payslip summary", "reads_private": true, "egress": "none"}
+      ],
+      "connected_agents": []
+    },
+    {
+      "name": "Inbox Triage",
+      "owner": "ops@summitline.example",
+      "channels": [],
+      "triggers": [{"name": "When a new email arrives (shared inbox)", "external_senders": true}],
+      "knowledge": [{"name": "Supplier contracts", "private": true, "editable_by": "procurement"}],
+      "tools": [
+        {"name": "Reply to email", "egress": "external"},
+        {"name": "Create ticket", "egress": "internal"}
+      ],
+      "connected_agents": []
+    },
+    {
+      "name": "Release Notes Bot",
+      "owner": "it-comms@summitline.example",
+      "channels": [{"name": "Website", "audience": "anonymous", "renders_markdown_images": true}],
+      "triggers": [],
+      "knowledge": [{"name": "Public release notes site", "private": false, "editable_by": "external"}],
+      "tools": [],
+      "connected_agents": []
+    },
+    {
+      "name": "Sales Helper",
+      "owner": "former.employee@summitline.example",
+      "channels": [{"name": "Teams", "audience": "employees", "renders_markdown_images": true}],
+      "triggers": [],
+      "knowledge": [
+        {"name": "Public web search", "private": false, "editable_by": "external"},
+        {"name": "Customer pipeline", "private": true, "editable_by": "sales"}
+      ],
+      "tools": [{"name": "HTTP request", "egress": "external"}],
+      "connected_agents": []
+    }
+  ]
+}
