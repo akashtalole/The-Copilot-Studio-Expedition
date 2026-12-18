@@ -106,3 +106,10 @@ def test_csv_test_sets_have_valid_headers_and_limits():
             for row in body:
                 counts[row[0]] = counts.get(row[0], 0) + 1
             assert len(counts) <= 20 and max(counts.values()) <= 6, csv_path
+
+
+def test_make_payload_creates_missing_folders(tmp_path, monkeypatch):
+    out = tmp_path / "nested" / "dir" / "payload.md"
+    monkeypatch.setattr(sys, "argv", ["make_payload.py", "--out", str(out)])
+    make_payload.main()
+    assert out.exists() and scan_hidden.scan_path(out)

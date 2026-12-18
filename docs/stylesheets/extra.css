@@ -130,3 +130,31 @@
 .drill-choices { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; }
 .md-typeset .drill-choice { text-align: left; font-weight: 500; text-transform: none; }
 .drill-log li { margin-bottom: .5rem; }
+
+/* ---------- Training ---------- */
+.kc-q { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .5rem; padding: .4rem 1rem .8rem; margin: 0 0 1rem; }
+.kc-q legend { font-weight: 700; font-size: .8rem; padding: 0 .3rem; }
+.kc-feedback p { margin: .5rem 0 0; }
+.md-typeset .kc-retry { margin-top: .5rem; padding: .3rem 1rem; }
+.kc-banner { border-radius: .4rem; padding: .6rem 1rem; background: var(--md-code-bg-color); font-weight: 600; }
+.kc-banner.kc-done { background: rgba(34,197,94,.18); }
+.md-typeset .tr-table { display: table; width: 100%; }
+.tr-bar { width: 10rem; margin: .3rem 0 .1rem; }
+.tr-cert-form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
+.tr-name, .tr-select { padding: .4rem .6rem; border: 1px solid var(--md-default-fg-color--lighter); border-radius: .3rem;
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color); font: inherit; }
+.tr-name { min-width: 16rem; }
+.tr-certificate { display: none; }
+@media print {
+  body.tr-printing > *:not(#tr-certificate) { display: none !important; }
+  body.tr-printing #tr-certificate { display: block; text-align: center; padding: 2.5cm 2cm; border: 6px double #0f766e;
+    margin: 1cm; font-family: Inter, Arial, sans-serif; color: #111; }
+  .tr-certificate p { font-size: 1rem; margin: .4rem 0; }
+  .tr-certificate li { font-size: .9rem; }
+  .tr-cert-kicker { letter-spacing: .2em; text-transform: uppercase; color: #0f766e; }
+  .tr-certificate h2 { font-size: 2rem; margin: .5rem 0 1.5rem; }
+  .tr-cert-name { font-size: 1.8rem; font-weight: 700; border-bottom: 1px solid #999; display: inline-block; padding: 0 2rem .3rem; }
+  .tr-cert-course { font-size: 1.4rem; font-weight: 600; }
+  .tr-certificate ul { list-style: none; padding: 0; color: #444; }
+  .tr-certificate .tr-cert-note { font-size: .7rem; color: #666; margin-top: 2rem; }
+}

@@ -80,6 +80,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="Output file (.md, .txt or .docx)")
     out = pathlib.Path(ap.parse_args().out)
+    out.parent.mkdir(parents=True, exist_ok=True)
     if out.suffix.lower() == ".docx":
         docx_payload(out)
     else:

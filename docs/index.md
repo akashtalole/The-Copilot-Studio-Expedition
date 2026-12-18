@@ -210,6 +210,15 @@ features or tenant setup that a workshop cannot fully simulate.</small>
 
 More detail on each role is in [Choose your path](start/paths.md).
 
+## Structured training
+
+Prefer a guided course? [Training](training/index.md) has five role-based courses: Maker Essentials,
+Platform Admin, SOC Analyst, Security Architect and a Leadership Briefing. That's 18 modules with
+objectives, lessons, hands-on labs and knowledge checks. Track your progress and print a certificate when
+you finish a course.
+
+[Browse the courses :material-arrow-right:](training/index.md){ .md-button }
+
 ## Related expeditions
 
 This workshop sits alongside several open projects. See [Related expeditions](resources/related.md).

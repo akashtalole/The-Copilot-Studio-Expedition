@@ -17,6 +17,13 @@
 - [ ] Camp 3 webhook deployed once centrally if attendees don't have Azure subscriptions
 - [ ] Sentinel workspace with sample data for Camp 5 if Purview audit ingestion is too slow for a live demo
 
+## Role-based sessions
+
+The [Training](../training/index.md) courses package the camps by role, with timed modules. A half-day
+for admins is the four [Platform Admin](../training/admin.md) modules; the
+[Leadership Briefing](../training/leaders.md) fits a 45-minute slot. Each module's knowledge check
+makes a natural end-of-section discussion.
+
 ## Measure what people learned
 
 Run the [Field test](../toolkit/field-test.md) at the start of the day and again after the Summit. It takes

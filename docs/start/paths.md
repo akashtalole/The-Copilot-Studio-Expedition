@@ -2,6 +2,12 @@
 
 Not everyone needs to climb every pitch. Pick the route that matches your role.
 
+!!! tip "Want a guided course?"
+    Each path below has a matching [Training](../training/index.md) course with lessons, labs and knowledge
+    checks: [Maker Essentials](../training/maker.md), [Platform Admin](../training/admin.md),
+    [SOC Analyst](../training/soc.md), [Security Architect](../training/architect.md) and the
+    [Leadership Briefing](../training/leaders.md).
+
 === ":material-account-hard-hat: Maker"
 
     **"I build agents in Copilot Studio."**

@@ -9,3 +9,6 @@ __pycache__/
 local.settings.json
 .azure/
 .python_packages/
+
+# Lab and toolkit output
+build/

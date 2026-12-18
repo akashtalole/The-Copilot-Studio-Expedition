@@ -85,6 +85,7 @@ extra_javascript:
   - javascripts/scorecard.js
   - javascripts/fieldtest.js
   - javascripts/drill.js
+  - javascripts/training.js
 
 extra:
   social:
@@ -107,6 +108,13 @@ nav:
       - Camp 4 - Crevasse of Many Agents: camps/camp4-multi-agent.md
       - Camp 5 - Observation Peak: camps/camp5-observability.md
       - The Summit - Red vs Blue: camps/summit.md
+  - Training:
+      - training/index.md
+      - Maker Essentials: training/maker.md
+      - Platform Admin: training/admin.md
+      - SOC Analyst: training/soc.md
+      - Security Architect: training/architect.md
+      - Leadership Briefing: training/leaders.md
   - Advanced Expeditions:
       - advanced/index.md
       - A1 Zero-Click Inbox: advanced/a1-zero-click-inbox.md

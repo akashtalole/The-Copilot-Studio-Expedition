@@ -3,9 +3,9 @@ name: Toolkit CI
 on:
   push:
     branches: [main]
-    paths: ["toolkit/**", "camps/**/*.csv", "camps/**/*instructions*.md", ".github/workflows/toolkit-ci.yml"]
+    paths: ["toolkit/**", "camps/**/*.csv", "camps/**/*instructions*.md", "docs/training/**", ".github/workflows/toolkit-ci.yml"]
   pull_request:
-    paths: ["toolkit/**", "camps/**/*.csv", "camps/**/*instructions*.md", ".github/workflows/toolkit-ci.yml"]
+    paths: ["toolkit/**", "camps/**/*.csv", "camps/**/*instructions*.md", "docs/training/**", ".github/workflows/toolkit-ci.yml"]
 
 permissions:
   contents: read

@@ -26,6 +26,10 @@ injection, MCP rug pulls, multi-turn crescendo jailbreaks, response-channel exfi
 chains, denial of wallet, shadow agents, canary tokens, and the lethal trifecta. Each comes with runnable
 material in `camps/advanced/`.
 
+**Training** adds five role-based courses (maker, platform admin, SOC analyst, security architect,
+leadership) with 18 modules of lessons, hands-on labs and knowledge checks, plus progress tracking and
+printable certificates.
+
 The **Toolkit** turns the lessons into CI gates: a red-team runner that replays the attack test sets
 against a published agent over Direct Line (with a regression compare between runs), an attack mutator
 that grows the test sets with obfuscated variants, an instructions linter with SARIF output,
